@@ -54,6 +54,7 @@ W_PV = np.trapezoid(P_loop, V_loop)                # closed-loop area
 DS = N * R * np.log(V2 / V1)
 W_TS = (TH - TC) * DS
 assert abs(W_PV - W_TS) < 1.0                      # same work, both planes
+assert abs(W_TS / (TH * DS) - (1.0 - TC / TH)) < 1e-15
 
 # ------------------------------------------------------------- PLOT ----
 fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.0, 3.0))
@@ -67,11 +68,15 @@ for (v, p), color, k in zip(seg, ["C3", "0.35", "C0", "0.35"],
                   xytext=(v[k] * 1e3, p[k] / 1e3),
                   arrowprops=dict(arrowstyle="-|>", lw=1.0,
                                   color=color))
-for vv, TT, num, dx, dy in [(V1, TH, "1", -1.5, 30), (V2, TH, "2", 2, 30),
-                            (V3, TC, "3", 1.5, 12), (V4, TC, "4", -2.5, 8)]:
+for vv, TT, num, dx, dy, ha_p, va_p in [
+        (V1, TH, "1", -1.5, 30, "left", "baseline"),
+        (V2, TH, "2", 2.0, 30, "left", "baseline"),
+        (V3, TC, "3", 1.5, 12, "left", "baseline"),
+        (V4, TC, "4", -1.4, -22, "right", "top")]:
     ax_a.plot(vv * 1e3, p_iso(vv, TT) / 1e3, "o", ms=3.5, color="black",
               zorder=5)
-    ax_a.text(vv * 1e3 + dx, p_iso(vv, TT) / 1e3 + dy, num, fontsize=7.5)
+    ax_a.text(vv * 1e3 + dx, p_iso(vv, TT) / 1e3 + dy, num, fontsize=7.5,
+              ha=ha_p, va=va_p)
 
 ax_a.text(8.4, 800, "$T_h$ = 600 K", fontsize=6.5, color="C3")
 ax_a.text(36, 112, "$T_c$ = 300 K", fontsize=6.5, color="C0")
@@ -124,5 +129,6 @@ js.panel_label(ax_b, "b", x=-0.15)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig100_carnot_cycle.{ext}")
+plt.close(fig)
 print(f"saved fig100_carnot_cycle.png / .pdf  "
       f"(W_pv = {W_PV:.1f} J, W_ts = {W_TS:.1f} J)")

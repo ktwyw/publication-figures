@@ -16,6 +16,7 @@ all follow-up ends at 48; no interval and no test shown. All data are
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
@@ -142,6 +143,8 @@ ax_risk.text(-0.07, -1.05, "No. at risk",
 
 ms.assert_aligned([ax, ax_risk], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig136_competing_risks_cif.{ext}")
+plt.close(fig)
 print("fig136_competing_risks_cif: saved png + pdf")

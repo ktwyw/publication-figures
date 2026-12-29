@@ -19,6 +19,7 @@ bin pair (log scale); insulation, log₂ of the mean contacts in a
 minima by prominence >= 0.3. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 from matplotlib.lines import Line2D
@@ -117,7 +118,7 @@ ax_ins.set_yticks([-1, 0])
 ax_ins.yaxis.set_major_formatter(lambda v, _pos: f"{v:g}".replace("-", "−"))
 ax_ins.set_xticks(np.arange(0, REGION_MB + 0.1, 1.0))
 ax_ins.set_xlabel("Genomic position (Mb)")
-ax_ins.set_ylabel("Insulation\n(log₂)")
+ax_ins.set_ylabel("Insulation\n($\\log_{2}$)", fontsize=ms.FS_MATH)
 
 fig.legend(handles=[
     Line2D([], [], ls="", marker="|", markersize=5, markeredgewidth=1.1,
@@ -133,6 +134,8 @@ ms.panel_label(ax, "a", dx_pt=-34)
 ms.panel_label(ax_ins, "b", dx_pt=-34, dy_pt=1)
 ms.assert_aligned([ax, ax_ins], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig131_hic_contact_triangle.{ext}")
+plt.close(fig)
 print("fig131_hic_contact_triangle: saved png + pdf")

@@ -66,6 +66,10 @@ cbar.outline.set_linewidth(0.8)
 ax.set_xlim(-0.15, 1.15)
 ax.set_ylim(-0.17, 0.95)
 
+assert np.allclose(comp.sum(axis=1), 1.0)
+assert np.allclose(np.hypot(np.diff(tri[:, 0]), np.diff(tri[:, 1])), 1.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig036_ternary.{ext}")
+plt.close(fig)
 print("saved fig036_ternary.png / .pdf")

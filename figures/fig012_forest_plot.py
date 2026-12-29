@@ -82,6 +82,10 @@ ax.text(1.07, -0.32, "Favours control \u2192", transform=xt,
 ax.text(0.0, -0.46, rf"Heterogeneity: $Q$ = {Q:.1f}, $I^2$ = {i2:.0f}%",
         transform=ax.transAxes, fontsize=6, color="0.3", ha="left")
 
+assert np.isclose(se_p, 1.0 / np.sqrt(w.sum()))
+assert p_lo < p_or < p_hi < 1.0 and 0.0 <= i2 <= 100.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig012_forest_plot.{ext}")
+plt.close(fig)
 print("saved fig012_forest_plot.png / .pdf")

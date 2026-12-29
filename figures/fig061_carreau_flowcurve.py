@@ -12,7 +12,7 @@ flow), not digitized from any source:
 with s = lambda*tau/eta0 and g = lambda*gammadot, evaluated by
 parameterising in g so no inversion is needed. Asymptotes are two-term
 expansions of the same integral:
-    small Cu:  Q = (Cu/12) [1 + 3(1-n)/40 * Cu^2]
+    small Cu:  Q = (Cu/12) [1 + 3(1-beta)(1-n)/40 * Cu^2]
     power law: Cu = 2 [2(2n+1) Q / n]^n
     large Cu:  Q = Cu/(12 beta) - (1-beta)(Cu/2)^n / [2(n+2) beta^(n+1)]
 
@@ -67,9 +67,9 @@ def power_law_cu(Q, n):
     return 2.0 * (2 * (2 * n + 1) * Q / n) ** n
 
 
-def small_cu_asym(n, cu_max=6.5):
+def small_cu_asym(n, beta, cu_max=6.5):
     cu = np.logspace(-2, np.log10(cu_max), 200)
-    return (cu / 12) * (1 + 3 * (1 - n) / 40 * cu**2), cu
+    return (cu / 12) * (1 + 3 * (1 - beta) * (1 - n) / 40 * cu**2), cu
 
 
 def large_cu_asym(n, beta, cu_min):
@@ -109,12 +109,12 @@ for n, st in zip([0.25, 0.5, 0.75], MSTYLES):
 
 q_lg, cu_lg = large_cu_asym(0.25, BETA_A, cu_min=68)
 ax_a.plot(q_lg, cu_lg, ls=":", lw=1.6, color=C_LG, zorder=2)
-q_sm, cu_sm = small_cu_asym(0.25)
+q_sm, cu_sm = small_cu_asym(0.25, BETA_A)
 ax_a.plot(q_sm, cu_sm, ls="-", lw=1.3, color=C_SM, zorder=4)
 
 slope_triangle(ax_a, 1.2e-2, 2.4e-2, 0.9, 1.0, "black", "1", "1")
 slope_triangle(ax_a, 1.0e1, 3.2, 2.3, 0.25, C_PL, "$n$", "1")
-slope_triangle(ax_a, 1.2e5, 9.0e1, 1.05, 1.0, C_LG, "1", "1")
+slope_triangle(ax_a, 6.2e5, 4.2e2, 0.72, 1.0, C_LG, "1", "1")
 
 leg1 = ax_a.legend(loc="upper left", frameon=False, numpoints=3,
                    handlelength=2.4, handletextpad=0.6, borderaxespad=0.2)
@@ -144,12 +144,28 @@ for beta, st, expo in zip([1e-4, 1e-3, 1e-2], MSTYLES, [-4, -3, -2]):
     cu_min = {1e-4: 68, 1e-3: 32, 1e-2: 15}[beta]
     q_lg, cu_lg = large_cu_asym(N_B, beta, cu_min=cu_min)
     ax_b.plot(q_lg, cu_lg, ls=":", lw=1.6, color=C_LG, zorder=2)
-q_sm, cu_sm = small_cu_asym(N_B)
+q_sm, cu_sm = small_cu_asym(N_B, 1e-4)
 ax_b.plot(q_sm, cu_sm, ls="-", lw=1.3, color=C_SM, zorder=4)
+
+# Self-check: exact two-term small-Cu Taylor expansion (including 1 - beta)
+# matches full slit-flow quadrature at Cu = 0.05 across beta values
+from scipy.optimize import brentq as _brentq
+for beta_chk in (1e-4, 0.25):
+    s_fn = lambda gg: (beta_chk + (1.0 - beta_chk) * (1.0 + gg**2) ** ((0.25 - 1.0) / 2.0)) * gg
+    cu_chk = 0.05
+    sw_chk = 0.5 * cu_chk
+    gw_chk = _brentq(lambda gg: s_fn(gg) - sw_chk, 0.0, 0.1)
+    gg_lin = np.linspace(0.0, gw_chk, 2001)
+    ss_lin = s_fn(gg_lin)
+    q_exact = float(np.trapezoid(ss_lin * gg_lin, ss_lin)) / (2.0 * sw_chk**2)
+    q_tay_005 = (cu_chk / 12.0) * (1.0 + 3.0 * (1.0 - beta_chk) * 0.75 / 40.0 * cu_chk**2)
+    corr_num = q_exact - cu_chk / 12.0
+    corr_tay = q_tay_005 - cu_chk / 12.0
+    assert abs(corr_num - corr_tay) / corr_tay < 5e-3
 
 slope_triangle(ax_b, 1.2e-2, 2.4e-2, 0.9, 1.0, "black", "1", "1")
 slope_triangle(ax_b, 1.0e1, 3.2, 2.3, 0.25, C_PL, "$n = 0.25$", "1")
-slope_triangle(ax_b, 1.2e5, 9.0e1, 1.05, 1.0, C_LG, "1", "1")
+slope_triangle(ax_b, 6.2e5, 4.2e2, 0.72, 1.0, C_LG, "1", "1")
 
 leg1 = ax_b.legend(loc="upper left", frameon=False, numpoints=3,
                    handlelength=2.4, handletextpad=0.6, borderaxespad=0.2)
@@ -170,4 +186,5 @@ for ax, letter in zip((ax_a, ax_b), "ab"):
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig061_carreau_flowcurve.{ext}")
+plt.close(fig)
 print("saved fig061_carreau_flowcurve.png / .pdf")

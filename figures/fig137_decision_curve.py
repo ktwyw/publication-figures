@@ -18,6 +18,7 @@ Statistics: models fitted by maximum likelihood in a development set
 (n = 2,000); no interval and no test shown. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -128,7 +129,7 @@ ax.set_xlabel("Threshold probability")
 ax.set_ylabel("Net benefit")
 handles, labels = ax.get_legend_handles_labels()
 ax.legend(handles[::-1], labels[::-1], loc="upper right",
-          bbox_to_anchor=(1.0, 0.97), handlelength=1.0, borderaxespad=0)
+          bbox_to_anchor=(1.0, 0.97), handlelength=1.9, borderaxespad=0)
 
 # the same thresholds as odds: (1 − p)/p false positives per true positive
 odds = ax.secondary_xaxis(-0.27)
@@ -136,6 +137,8 @@ odds.set_xticks(1 / (1 + ODDS_TICKS), [str(k) for k in ODDS_TICKS])
 odds.set_xlabel("False positives accepted per true positive")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig137_decision_curve.{ext}")
+plt.close(fig)
 print("fig137_decision_curve: saved png + pdf")

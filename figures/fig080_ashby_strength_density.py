@@ -26,7 +26,7 @@ FAMILIES = [
     ("Woods", -0.27, 1.80, 0.30, 0.85, 55, "C3", -0.50, 0.05),
     ("Composites", 0.23, 2.55, 0.22, 0.95, 58, "C4", -0.62, 0.15),
     ("Metals", 0.72, 2.35, 0.60, 1.70, 42, "C5", 0.44, -0.48),
-    ("Ceramics", 0.55, 3.10, 0.32, 0.95, 45, "C6", -0.30, 0.42),
+    ("Ceramics", 0.55, 3.10, 0.32, 0.95, 45, "#F0E442", -0.30, 0.42),
 ]
 
 fig, ax = plt.subplots(figsize=(4.6, 3.7))
@@ -34,6 +34,9 @@ ashby.setup(ax, (0.01, 30), (0.01, 1e4),
             r"density, $\rho$ (Mg m$^{-3}$)",
             r"strength, $\sigma_f$ (MPa)",
             xticks=[0.01, 0.1, 1, 10])
+
+# Self-check: rendered log-log slope angles increase strictly with merit slope n
+assert 0.0 < ashby.slope_angle(ax, 1.0) < ashby.slope_angle(ax, 1.5) < ashby.slope_angle(ax, 2.0) < 90.0
 
 ashby.guideline(ax, 1.0, 10, 3.0, label=r"$\sigma_f/\rho$ (ties)",
                 lab_x=0.35)
@@ -53,4 +56,5 @@ ax.text(0.011, 6800,
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig080_ashby_strength_density.{ext}")
+plt.close(fig)
 print("saved fig080_ashby_strength_density.png / .pdf")

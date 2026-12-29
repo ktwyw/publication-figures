@@ -57,6 +57,11 @@ stats_text = (rf"$R^2$ = {res.rvalue**2:.2f}"
 ax.text(0.03, 0.97, stats_text, transform=ax.transAxes, va="top", ha="left")
 ax.legend(loc="lower right")
 
+assert int(np.argmin(ci)) == int(np.argmin(np.abs(x_fit - mean_x)))
+assert 0.0 < res.rvalue**2 < 1.0
+assert abs(np.sum(resid)) < 1e-10 and abs(np.sum(resid * x)) < 1e-9
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig003_regression_ci.{ext}")
+plt.close(fig)
 print("saved fig003_regression_ci.png / .pdf")

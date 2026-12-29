@@ -47,13 +47,20 @@ ax.text(0.04, 0.06,
 ax.legend(loc="upper right", fontsize=6)
 
 # secondary axis: temperature in Celsius (exact transform pair)
-secax = ax.secondary_xaxis(
-    "top", functions=(lambda invT: 1000.0 / invT - 273.15,
-                      lambda tc: 1000.0 / (tc + 273.15)))
+invT_to_C = lambda invT: 1000.0 / invT - 273.15
+C_to_invT = lambda tc: 1000.0 / (tc + 273.15)
+
+# Self-checks: Arrhenius fit recovers EA_TRUE within 2*SE; exact axis round-trip
+assert abs(ea - EA_TRUE) <= 2.0 * ea_err
+tc_test = np.array([40.0, 100.0, 160.0])
+assert np.allclose(invT_to_C(C_to_invT(tc_test)), tc_test, atol=1e-12)
+
+secax = ax.secondary_xaxis("top", functions=(invT_to_C, C_to_invT))
 secax.set_xticks([40, 60, 80, 100, 130, 160])
 secax.set_xlabel("Temperature (\u00b0C)")
 secax.tick_params(labelsize=7)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig057_arrhenius.{ext}")
+plt.close(fig)
 print("saved fig057_arrhenius.png / .pdf")

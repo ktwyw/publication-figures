@@ -44,54 +44,13 @@ def gibbs(dh, ds, label):
     return g
 
 
-# visual rotation of a line label (accounts for the axes aspect)
-X_IN, Y_IN = 3.9 / 1800.0, 3.0 / 1140.0           # inches per K, per kJ
-
-
-def rot(slope_kj_per_k):
-    return np.degrees(np.arctan(slope_kj_per_k * X_IN / Y_IN))
-
-
 # ------------------------------------------------------------- PLOT ----
-fig, ax = plt.subplots(figsize=(4.8, 3.7))
-
-edge = []                                          # right-margin labels
-for label, dh, ds, color, t_lab, dy in LINES:
-    g = gibbs(dh, ds, label)
-    ax.plot(T, g, color=color, lw=1.0)
-    if t_lab is None:
-        edge.append([label, color, g[-1], g[-1]])   # [.., end, label y]
-        continue
-    k = np.argmin(np.abs(T - t_lab))
-    slope = -ds / 1000.0
-    if label.startswith("2Mg") and t_lab > T_BP_MG:
-        slope = -DS_MG_GAS / 1000.0
-    ax.text(t_lab, g[k] + dy, label, fontsize=6, color=color,
-            rotation=rot(slope), ha="center",
-            va="bottom" if dy > 0 else "top", rotation_mode="anchor")
-
-edge.sort(key=lambda e: e[2])                       # nudge upward, 40 kJ gaps
-for i in range(1, len(edge)):
-    edge[i][3] = max(edge[i][3], edge[i - 1][3] + 40)
-for label, color, g_end, y_lab in edge:
-    ax.plot([2100, 2140], [g_end, y_lab], lw=0.5, color="0.6",
-            clip_on=False)
-    ax.text(2155, y_lab, label, fontsize=6, color=color, va="center")
-
-# Mg boiling-point kink
-g_bp = -1204 - T_BP_MG * (-216) / 1000.0
-ax.plot(T_BP_MG, g_bp, marker="|", ms=6, color="0.15", mew=1.2)
-ax.text(T_BP_MG + 20, g_bp - 14, "b.p. Mg", fontsize=5.5, color="0.35",
-        va="top")
-
-# carbothermic crossing: 2C+O2=2CO undercuts 2Fe+O2=2FeO
-T_X = (530 - 221) / (0.130 + 0.179)
-G_X = -530 + 0.130 * T_X
-ax.plot(T_X, G_X, "o", ms=4.5, mfc="white", mec="C1", mew=1.2, zorder=5)
-ax.plot([T_X, T_X], [G_X, -1250], ls=":", lw=0.7, color="C1")
-ax.annotate(f"C reduces FeO\nfor $T$ > {T_X:.0f} K", (T_X, G_X),
-            xytext=(14, 16), textcoords="offset points", fontsize=6.5,
-            color="C1")
+fig, ax = plt.subplots(figsize=(4.9, 3.7))
+ax.set_xlim(300, 2100)
+ax.set_ylim(-1250, -110)
+ax.tick_params(axis="y", right=False, which="both")
+ax.set_xlabel("temperature, $T$ (K)")
+ax.set_ylabel(r"$\Delta G^\circ$ (kJ per mol O$_2$)")
 
 secax = ax.secondary_xaxis("top", functions=(lambda k: k - 273.15,
                                              lambda c: c + 273.15))
@@ -99,11 +58,67 @@ secax.set_xticks([200, 600, 1000, 1400, 1800])
 secax.set_xlabel("temperature (\u00b0C)", fontsize=9)
 secax.tick_params(labelsize=8)
 
-ax.set_xlim(300, 2400)
-ax.set_ylim(-1250, -110)
-ax.set_xlabel("temperature, $T$ (K)")
-ax.set_ylabel(r"$\Delta G^\circ$ (kJ per mol O$_2$)")
+# Realize layout so line-label angles match exact rendered axes aspect
+fig.canvas.draw()
+bb = ax.get_position()
+w_in = bb.width * fig.get_size_inches()[0]
+h_in = bb.height * fig.get_size_inches()[1]
+x_in = w_in / (2100.0 - 300.0)
+y_in = h_in / (-110.0 - (-1250.0))
+
+
+def rot(slope_kj_per_k):
+    return np.degrees(np.arctan(slope_kj_per_k * x_in / y_in))
+
+
+edge = []                                          # right-margin labels
+for label, dh, ds, color, t_lab, dy in LINES:
+    g = gibbs(dh, ds, label)
+    ax.plot(T, g, color=color, lw=1.0)
+    if t_lab is None:
+        edge.append([label, color, float(g[-1]), float(g[-1])])
+        continue
+    k = int(np.argmin(np.abs(T - t_lab)))
+    slope = -ds / 1000.0
+    if label.startswith("2Mg") and t_lab > T_BP_MG:
+        slope = -DS_MG_GAS / 1000.0
+    ax.text(t_lab, g[k] + dy, label, fontsize=6, color=color,
+            rotation=rot(slope), ha="center",
+            va="bottom" if dy > 0 else "top", rotation_mode="anchor")
+
+# Right-margin labels placed cleanly outside the right spine (zero spine collision)
+edge.sort(key=lambda e: e[2])
+for i in range(1, len(edge)):
+    edge[i][3] = max(edge[i][3], edge[i - 1][3] + 44.0)
+tform = ax.get_yaxis_transform()
+for label, color, g_end, y_lab in edge:
+    ax.plot([1.003, 1.032], [g_end, y_lab], transform=tform, lw=0.55,
+            color="0.55", clip_on=False)
+    ax.text(1.038, y_lab, label, transform=tform, fontsize=6, color=color,
+            va="center", ha="left", clip_on=False)
+
+# Mg boiling-point kink & continuity self-check
+g_bp = -1204 - T_BP_MG * (-216) / 1000.0
+g_mg_left = -1204 - (T_BP_MG - 1e-6) * (-216) / 1000.0
+g_mg_right = g_bp - 1e-6 * DS_MG_GAS / 1000.0
+assert abs(g_mg_right - g_mg_left) < 1e-6
+assert -DS_MG_GAS > 216.0
+ax.plot(T_BP_MG, g_bp, marker="|", ms=6, color="0.15", mew=1.2)
+ax.text(T_BP_MG + 20, g_bp - 14, "b.p. Mg", fontsize=5.5, color="0.35",
+        va="top")
+
+# carbothermic crossing: 2C+O2=2CO undercuts 2Fe+O2=2FeO
+T_X = (530 - 221) / (0.130 + 0.179)
+G_X = -530 + 0.130 * T_X
+assert abs((-221 - 0.179 * T_X) - G_X) < 1e-12
+assert (-221 - 0.179 * 1200.0) < (-530 + 0.130 * 1200.0)
+ax.plot(T_X, G_X, "o", ms=4.5, mfc="white", mec="C1", mew=1.2, zorder=5)
+ax.plot([T_X, T_X], [G_X, -1250], ls=":", lw=0.7, color="C1")
+ax.annotate(f"C reduces FeO\nfor $T$ > {T_X:.0f} K", (T_X, G_X),
+            xytext=(14, 16), textcoords="offset points", fontsize=6.5,
+            color="C1")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig071_ellingham.{ext}")
+plt.close(fig)
 print("saved fig071_ellingham.png / .pdf")

@@ -21,6 +21,7 @@ band, ±2 residual s.d. in log₁₀N; Se is the fitted strength at 10⁷
 cycles. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
@@ -32,7 +33,6 @@ ms.apply()
 HERE = ms.HERE
 
 rng = np.random.default_rng(193)
-SUPER = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 # ------------------------------------------------------------- DATA ----
 A_TRUE, B_TRUE = 1300.0, -0.10          # Basquin S = A·N^b (MPa, -)
@@ -124,27 +124,28 @@ for level in np.unique(stress[~failed]):
                   arrowprops=dict(arrowstyle="-|>", color=ms.INK, lw=0.6,
                                   mutation_scale=5, shrinkA=0, shrinkB=0))
     ax_a.text(2.35e7, level, f"×{count}", va="center", fontsize=ms.FS_SMALL)
-ax_a.text(0.90, 0.905, "Basquin fit, S = A·Nᵇ\n"
+ax_a.text(0.90, 0.905, r"Basquin fit, $S = A \cdot N^{b}$" "\n"
           f"b = −{-b_fit:.3f} ± {b_se:.3f} (s.e.)\nA = {a_fit:,.0f} MPa\n"
-          f"band, ±2 s.d. of log₁₀N (s = {s_resid:.2f})",
+          rf"band, ±2 s.d. of $\log_{{10}} N$ (s = {s_resid:.2f})",
           transform=ax_a.transAxes, ha="right", va="top",
-          fontsize=ms.FS_TICK, linespacing=1.3)
-ax_a.text(2.2e3, s_e * 1.015, f"Endurance limit Sₑ = {s_e:.0f} MPa",
-          va="bottom", fontsize=ms.FS_TICK, color=ms.BLUE)
-ax_a.text(0.03, 0.04, f"n = {PER_LEVEL} specimens per level; filled, failure "
-          f"({failed.sum()});\nopen with arrow, run-out at 10⁷ cycles "
-          f"({(~failed).sum()}); Sₑ, fit at 10⁷ cycles",
-          transform=ax_a.transAxes, va="bottom", fontsize=ms.FS_SMALL,
-          color=ms.GREY_DARK, linespacing=1.3)
+          fontsize=ms.FS_MATH, linespacing=1.25)
+ax_a.text(2.2e3, s_e * 1.015, rf"Endurance limit $S_e$ = {s_e:.0f} MPa",
+          va="bottom", fontsize=ms.FS_MATH, color=ms.BLUE)
+ax_a.text(0.03, 0.03,
+          f"n = {PER_LEVEL} per level; filled, failure ({failed.sum()})\n"
+          rf"open + arrow, $10^7$ run-out ({(~failed).sum()}); $S_e$ at $10^7$",
+          transform=ax_a.transAxes, va="bottom", fontsize=ms.FS_MATH,
+          color=ms.GREY_DARK, linespacing=1.2)
 ax_a.set_xscale("log")
 ax_a.set_yscale("log")
 ax_a.set_xlim(1e3, 4e7)
 ax_a.set_ylim(200, 650)
 ax_a.set_yticks([200, 300, 400, 500, 600])
 ms.plain_log_ticks(ax_a.yaxis)
-# decades with Unicode exponents: mathtext superscripts would fall below 5 pt
-ax_a.xaxis.set_major_formatter(FuncFormatter(
-    lambda value, _pos: "10" + f"{np.log10(value):.0f}".translate(SUPER)))
+ax_a.xaxis.set_major_formatter(
+    FuncFormatter(lambda value, _pos: rf"$10^{{{int(round(np.log10(value)))}}}$")
+)
+ax_a.tick_params(axis="x", labelsize=ms.FS_MATH)
 ax_a.set_xlabel("Cycles to failure N")
 ax_a.set_ylabel("Stress amplitude S (MPa)")
 
@@ -182,13 +183,17 @@ ax_b.set_xlim(0, SM_MAX)
 ax_b.set_ylim(0, SA_MAX)
 ax_b.set_xticks(np.arange(0, 601, 100))
 ax_b.set_yticks(np.arange(0, 301, 100))
-ax_b.set_xlabel("Mean stress σₘ (MPa)")
-ax_b.set_ylabel("Stress amplitude σₐ (MPa)")
+ax_b.set_xlabel(r"Mean stress $\sigma_{\mathrm{m}}$ (MPa)",
+                fontsize=ms.FS_MATH)
+ax_b.set_ylabel(r"Stress amplitude $\sigma_{\mathrm{a}}$ (MPa)",
+                fontsize=ms.FS_MATH)
 
 ms.panel_label(ax_a, "a", dx_pt=-30)
 ms.panel_label(ax_b, "b", dx_pt=-30)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig193_fatigue_sn_goodman.{ext}")
+plt.close(fig)
 print("fig193_fatigue_sn_goodman: saved png + pdf")

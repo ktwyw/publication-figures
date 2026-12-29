@@ -49,6 +49,9 @@ ax.set_xlabel("Life expectancy at birth (years)")
 ax.set_xlim(42, 88)
 ax.legend(loc="lower right", fontsize=6.5, markerscale=0.9)
 
+assert np.all(np.diff(y2023) >= 0.0) and np.all(y2023 > y2000)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig041_dumbbell.{ext}")
+plt.close(fig)
 print("saved fig041_dumbbell.png / .pdf")

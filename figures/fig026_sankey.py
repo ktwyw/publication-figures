@@ -76,6 +76,10 @@ ax.set_xlim(-0.32, 1.37)
 ax.set_ylim(-gap / 2, H + gap / 2)
 ax.axis("off")
 
+assert np.isclose(tot_l.sum(), tot_r.sum())
+assert np.allclose(off_l, tot_l) and np.allclose(off_r, tot_r)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig026_sankey.{ext}")
+plt.close(fig)
 print("saved fig026_sankey.png / .pdf")

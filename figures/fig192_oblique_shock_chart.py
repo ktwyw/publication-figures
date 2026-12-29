@@ -17,6 +17,7 @@ gas, γ = 1.4; loci from NACA Report 1135, eqs 167-168. No data: every
 curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import optimize
@@ -123,8 +124,8 @@ for m, c in curves.items():
             color=ms.GREY, lw=0.7, ls=DASH)
     ax.text(-0.7, np.degrees(c["mu"]), "∞" if np.isinf(m) else f"{m:g}",
             ha="right", va="center", fontsize=ms.FS_SMALL, clip_on=False)
-ax.text(-0.7, np.degrees(curves[MACH[0]]["mu"]) + 4.5, "M₁ =", ha="right",
-        va="center", fontsize=ms.FS_SMALL)
+ax.text(-0.7, np.degrees(curves[MACH[0]]["mu"]) + 4.5, r"$M_{1}$ =",
+        ha="right", va="center", fontsize=ms.FS_MATH, clip_on=False)
 ax.plot(*np.degrees(locus_sonic), color=ms.BLUE, lw=1.0)
 ax.plot(*np.degrees(locus_max), color=ms.VERMILLION, lw=1.3)
 
@@ -135,9 +136,9 @@ ax.annotate("Maximum deflection", xy=np.degrees([locus_max[0][k],
             xytext=(32, 84), color=ms.VERMILLION, fontsize=ms.FS_TICK,
             va="center", arrowprops=dict(color=ms.VERMILLION,
                                          relpos=(0.5, 0.0), **leader))
-ax.annotate("Sonic line, M₂ = 1", xy=np.degrees([locus_sonic[0][k],
-                                                 locus_sonic[1][k]]),
-            xytext=(36, 37), color=ms.BLUE, fontsize=ms.FS_TICK,
+ax.annotate(r"Sonic line, $M_{2}$ = 1",
+            xy=np.degrees([locus_sonic[0][k], locus_sonic[1][k]]),
+            xytext=(34.5, 37), color=ms.BLUE, fontsize=ms.FS_MATH,
             va="center", arrowprops=dict(color=ms.BLUE, relpos=(0.3, 1.0),
                                          **leader))
 handles = [Line2D([], [], color=ms.INK, lw=0.8, label="Weak shock"),
@@ -155,6 +156,8 @@ ax.set_xlabel("Flow deflection angle θ (°)")
 ax.set_ylabel("Shock angle β (°)")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig192_oblique_shock_chart.{ext}")
+plt.close(fig)
 print("fig192_oblique_shock_chart: saved png + pdf")

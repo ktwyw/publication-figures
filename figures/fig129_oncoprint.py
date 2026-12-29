@@ -16,6 +16,7 @@ any alteration in the gene; top bars, alterations per sample by type;
 no hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -168,6 +169,8 @@ print(f"fig129: self-check passed (printed % = row means, "
 ms.assert_aligned([ax, ax_sub, ax_top], edges=("left", "right"))
 ms.assert_aligned([ax, ax_pct])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig129_oncoprint.{ext}")
+plt.close(fig)
 print("fig129_oncoprint: saved png + pdf")

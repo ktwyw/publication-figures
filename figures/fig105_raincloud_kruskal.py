@@ -16,6 +16,7 @@ Statistics: n = 45 cells per class; box, median and IQR; whiskers,
 Kruskal-Wallis test across classes. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal, stats
 
@@ -97,7 +98,7 @@ ax.set_xticks(range(len(CLASSES)), list(CLASSES))
 ax.set_xlim(-0.5, len(CLASSES) - 0.4)
 ax.set_ylim(*Y_LIM)
 ax.set_yticks(np.arange(100, 301, 50))
-ax.set_ylabel("Soma area (µm²)")
+ax.set_ylabel("Soma area (µm$^2$)", fontsize=ms.FS_MATH)
 ax.tick_params(axis="x", length=0, pad=4)
 ax.text(0, 1.03, f"Kruskal–Wallis H = {kruskal.statistic:.1f}, "
         f"{ms.format_p(kruskal.pvalue)}; n = {N_CELLS} cells per class",
@@ -105,6 +106,8 @@ ax.text(0, 1.03, f"Kruskal–Wallis H = {kruskal.statistic:.1f}, "
         color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig105_raincloud_kruskal.{ext}")
+plt.close(fig)
 print("fig105_raincloud_kruskal: saved png + pdf")

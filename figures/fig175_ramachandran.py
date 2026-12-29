@@ -17,6 +17,7 @@ contour levels are the density quantiles over residues. All data are
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -155,6 +156,8 @@ print("fig175: self-check passed (drawn contours enclose "
       f"density integral {integral:.12f})")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig175_ramachandran.{ext}")
+plt.close(fig)
 print("fig175_ramachandran: saved png + pdf")

@@ -16,6 +16,7 @@ axes with a dB radial scale (floor at -40 dB).
 
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.optimize import brentq
 
 import journal_style as js
 
@@ -73,8 +74,20 @@ ax_b.plot(th, to_r(af_db(-KD * np.cos(np.radians(60)))), color="C1",
           lw=1.1, ls="--", label="steered to 60\u00b0")
 ax_b.set_title("array factor, $N$ = 8, $d = \\lambda/2$", fontsize=8,
                pad=14)
-th_sl = np.arccos(3.0 / (2 * N))                   # first side-lobe peak
-ax_b.annotate("first side lobe\n\u221213 dB", xy=(th_sl, FLOOR - 13.3),
+# Exact first sidelobe maximum on psi in (2*pi/N, 3*pi/N): d/dpsi [sin(N*psi/2)/(N*sin(psi/2))] == 0
+af_mag = lambda psi: abs(np.sin(N * psi / 2.0) / (N * np.sin(psi / 2.0)))
+psi_sl = brentq(
+    lambda psi: N * np.cos(N * psi / 2.0) * np.sin(psi / 2.0)
+    - np.sin(N * psi / 2.0) * np.cos(psi / 2.0),
+    2.05 * np.pi / N, 2.99 * np.pi / N, xtol=1e-12,
+)
+th_sl = float(np.arccos(psi_sl / KD))              # ~69.05 deg for N = 8, kd = pi
+sl_db = float(20.0 * np.log10(af_mag(psi_sl)))     # -12.80 dB
+assert af_mag(psi_sl) > af_mag(psi_sl - 1e-4) and af_mag(psi_sl) > af_mag(psi_sl + 1e-4)
+assert abs(sl_db - (-12.7972)) < 1e-3
+
+ax_b.annotate(f"first side lobe\n\u2212{abs(sl_db):.1f} dB",
+              xy=(th_sl, to_r(sl_db)),
               xytext=(-0.04, 0.94), textcoords="axes fraction",
               fontsize=6.5, color="0.35", ha="left",
               arrowprops=dict(arrowstyle="-|>", lw=0.7, color="0.4"))
@@ -86,4 +99,5 @@ js.panel_label(ax_b, "b", x=-0.02)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig087_antenna_patterns.{ext}")
+plt.close(fig)
 print("saved fig087_antenna_patterns.png / .pdf")

@@ -199,6 +199,8 @@ fig.text(84.5 / 89, 16.5 / 96, "Lower hemisphere, equal area",
          ha="right", va="bottom", fontsize=ms.FS_TICK, color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig160_stereonet.{ext}")
+plt.close(fig)
 print("fig160_stereonet: saved png + pdf")

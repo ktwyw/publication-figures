@@ -18,6 +18,7 @@ at, open markers the other planet at that moment. No data: every curve
 is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -151,17 +152,22 @@ ax_a.annotate("", xy=(-A_MARS, -AU_PER_KMS * dv2 / 1e3),
               xytext=(-A_MARS, 0), arrowprops=burn, zorder=7)
 
 label = dict(fontsize=ms.FS_TICK, linespacing=1.2)
-ax_a.text(0.86, -0.10, f"Departure\nΔv₁ = {dv1 / 1e3:.2f} km/s", ha="right",
-          va="top", color=BURN, **label)
-ax_a.text(-1.65, -0.20, f"Arrival\nΔv₂ =\n{dv2 / 1e3:.2f} km/s", ha="right",
-          va="center", color=BURN, **label)
-ax_a.text(-0.40, 0.38, f"Hohmann\ntransfer\n{t_transfer / DAY:.0f} days",
+math_label = dict(fontsize=ms.FS_MATH, linespacing=1.2)
+ax_a.annotate(rf"Departure" "\n" rf"$\Delta v_{{1}}$ = {dv1 / 1e3:.2f} km/s",
+              xy=(1.0, 0.0), xytext=(1.02, -0.34), ha="left", va="top",
+              color=BURN, **math_label,
+              arrowprops=dict(arrowstyle="-|>", color=BURN, lw=0.6,
+                              mutation_scale=5, shrinkA=1, shrinkB=3.5))
+ax_a.text(-1.65, -0.20,
+          rf"Arrival" "\n" rf"$\Delta v_{{2}}$ =" "\n" f"{dv2 / 1e3:.2f} km/s",
+          ha="right", va="center", color=BURN, **math_label)
+ax_a.text(-0.42, 0.48, f"Hohmann\ntransfer\n{t_transfer / DAY:.0f} days",
           ha="center", va="center", fontweight="bold", **label)
 ax_a.text(1.2, 1.12, "Mars at\ndeparture,\n"
           f"{np.degrees(phase):.1f}° ahead", color=MARS, va="bottom", **label)
 ax_a.text(-0.33, -0.55, "Earth at\narrival", color=EARTH, ha="center",
           va="center", **label)
-ax_a.text(-0.08, -0.08, "Sun", ha="right", va="top", **label)
+ax_a.text(-0.14, 0.14, "Sun", ha="right", va="bottom", **label)
 ax_a.set_xlim(*X_LIM)
 ax_a.set_ylim(*Y_LIM)
 ax_a.set_aspect("equal")
@@ -190,11 +196,13 @@ for axis, width in ((ax_b, 1.0), (ax_in, 0.9)):
 ax_b.text(1.9, 0.18, "Hohmann", fontweight="bold", va="center", **label)
 ax_b.text(1.08, 0.862, "Bi-elliptic via ∞ (bi-parabolic)", va="center",
           color=COLOUR[np.inf], **label)
-ax_b.text(1.08, 0.637, "via 5 r₂", va="center", color=COLOUR[5.0], **label)
-ax_b.text(1.08, 0.533, "via 2 r₂", va="center", color=COLOUR[2.0], **label)
-ax_b.text(97, 0.80, f"Above r₂/r₁ = {crossover:.2f} a bi-elliptic\n"
-          f"transfer can beat Hohmann; above\n{peak:.2f} every "
-          "bi-elliptic does.", ha="right", va="top", fontsize=ms.FS_SMALL,
+ax_b.text(1.08, 0.637, r"via $5\,r_{2}$", va="center", color=COLOUR[5.0],
+          **math_label)
+ax_b.text(1.08, 0.533, r"via $2\,r_{2}$", va="center", color=COLOUR[2.0],
+          **math_label)
+ax_b.text(97, 0.80, rf"Above $r_{{2}}/r_{{1}}$ = {crossover:.2f} a bi-elliptic"
+          "\n" f"transfer can beat Hohmann; above\n{peak:.2f} every "
+          "bi-elliptic does.", ha="right", va="top", fontsize=ms.FS_MATH,
           color=ms.GREY_DARK, linespacing=1.25)
 ax_b.plot([ZOOM_X[0], ZOOM_X[1], ZOOM_X[1], ZOOM_X[0], ZOOM_X[0]],
           [ZOOM_Y[0], ZOOM_Y[0], ZOOM_Y[1], ZOOM_Y[1], ZOOM_Y[0]],
@@ -202,7 +210,7 @@ ax_b.plot([ZOOM_X[0], ZOOM_X[1], ZOOM_X[1], ZOOM_X[0], ZOOM_X[0]],
 ax_b.set_xlim(1, 100)
 ax_b.set_ylim(0, 0.9)
 ms.plain_log_ticks(ax_b.xaxis)
-ax_b.set_xlabel("Radius ratio r₂/r₁")
+ax_b.set_xlabel(r"Radius ratio $r_{2}/r_{1}$", fontsize=ms.FS_MATH)
 ax_b.set_ylabel("Total Δv / initial circular speed")
 
 # zoom: the two landmark ratios, each tied to its point by a thin rule
@@ -231,6 +239,8 @@ ms.panel_label(ax_a, "a", dx_pt=-26, dy_pt=6)
 ms.panel_label(ax_b, "b", dx_pt=-30, dy_pt=6)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig155_hohmann_transfer.{ext}")
+plt.close(fig)
 print("fig155_hohmann_transfer: saved png + pdf")

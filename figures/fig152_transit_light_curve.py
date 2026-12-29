@@ -18,6 +18,7 @@ n = 320 one-minute exposures, Gaussian noise 800 ppm; blue points are
 means of 10-minute bins (n = 10 each) ± s.e.m. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -124,7 +125,7 @@ print(f"fig152: self-check passed (uniform-disc depth {depth_uniform:.8f} "
 
 # ------------------------------------------------------------ FIGURE --
 fig = ms.figure(89, 86)
-gs = ms.grid(fig, 2, 1, left=17, right=4, top=4, bottom=11, hspace=4,
+gs = ms.grid(fig, 2, 1, left=17, right=4, top=5.5, bottom=11, hspace=4.5,
              height_ratios=[2.6, 1])
 ax = fig.add_subplot(gs[0])
 ax_res = fig.add_subplot(gs[1], sharex=ax)
@@ -178,10 +179,12 @@ ax_res.set_xlabel("Time from mid-transit (h)")
 ax_res.set_ylabel("Residual (ppm)")
 fig.align_ylabels([ax, ax_res])
 
-ms.panel_label(ax, "a", dx_pt=-40, dy_pt=0)
-ms.panel_label(ax_res, "b", dx_pt=-40, dy_pt=0)
+ms.panel_label(ax, "a", dx_pt=-40, dy_pt=3.5)
+ms.panel_label(ax_res, "b", dx_pt=-40, dy_pt=4)
 ms.assert_aligned([ax, ax_res], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig152_transit_light_curve.{ext}")
+plt.close(fig)
 print("fig152_transit_light_curve: saved png + pdf")

@@ -52,6 +52,11 @@ for zeta, _ in ZETAS:
         u0, u1 = u1, u2
     spectra[zeta] = om**2 * umax / G               # S_a in g
 
+# Self-checks: rigid-oscillator short-period limit S_a(T -> 0) -> PGA = 0.30 g
+# and peak spectral acceleration decreases monotonically with damping
+assert abs(float(spectra[0.05][0]) - 0.30) < 0.03
+assert spectra[0.02].max() > spectra[0.05].max() > spectra[0.10].max()
+
 # ------------------------------------------------------------- PLOT ----
 fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.0, 2.8),
                                  width_ratios=[1.15, 1])
@@ -84,5 +89,6 @@ js.panel_label(ax_b, "b", x=-0.20)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig091_response_spectrum.{ext}")
+plt.close(fig)
 print(f"saved fig091_response_spectrum.png / .pdf  "
       f"(peak S_a = {spectra[0.02].max():.2f} g)")

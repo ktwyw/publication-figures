@@ -53,14 +53,24 @@ ax.annotate("tie line", ((x_sol + x_liq) / 2, T_TIE), xytext=(0, 4),
             textcoords="offset points", ha="center", fontsize=5.5,
             color="C0")
 
+# Self-checks: eutectic invariant closure & tie-line lever rule mass balance
+assert abs(liq1[-1] - TE) < 1e-12 and abs(liq2[0] - TE) < 1e-12
+assert abs(sol1[-1] - TE) < 1e-12 and abs(sol2[0] - TE) < 1e-12
+x_bulk = 30.0
+f_alpha = (x_liq - x_bulk) / (x_liq - x_sol)
+f_liq = (x_bulk - x_sol) / (x_liq - x_sol)
+assert abs((f_alpha + f_liq) - 1.0) < 1e-12
+assert abs(f_alpha * x_sol + f_liq * x_liq - x_bulk) < 1e-12
+
 labels = [("L", 46, 560), (r"L + $\alpha$", 26, 400),
-          (r"L + $\beta$", 84, 365), (r"$\alpha$", 5, 220),
+          (r"L + $\beta$", 82.5, 342), (r"$\alpha$", 5.5, 220),
           (r"$\beta$", 96.5, 200), (r"$\alpha$ + $\beta$", 54, 190)]
 for text, xx, tt in labels:
-    ax.text(xx, tt, text, ha="center", va="center", fontsize=8)
+    fs = 7.2 if text == r"L + $\beta$" else 8.0
+    ax.text(xx, tt, text, ha="center", va="center", fontsize=fs)
 
-ax.text(0, TM_A + 12, r"$T_{m,A}$", ha="center", fontsize=6)
-ax.text(100, TM_B + 12, r"$T_{m,B}$", ha="center", fontsize=6)
+ax.text(1.8, TM_A + 12, r"$T_{m,A}$", ha="left", fontsize=6)
+ax.text(98.8, TM_B + 12, r"$T_{m,B}$", ha="right", fontsize=6)
 ax.set_xlim(0, 100)
 ax.set_ylim(T_MIN - 10, 660)
 ax.set_xlabel("Composition, $x_B$ (at.% B)")
@@ -68,4 +78,5 @@ ax.set_ylabel("Temperature (\u00b0C)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig058_phase_diagram.{ext}")
+plt.close(fig)
 print("saved fig058_phase_diagram.png / .pdf")

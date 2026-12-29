@@ -73,6 +73,10 @@ ax_v.set_ylabel("$V_C$")
 ax_v.set_ylim(-0.62, 0.82)
 
 m = np.where(xi < A, xi * (L - A) / L, A * (L - xi) / L)
+# Self-checks: Muller-Breslau unit shear jump at x = A and moment apex a(L-a)/L
+assert abs((1.0 - A / L) - (-A / L) - 1.0) < 1e-15
+assert abs(float(r_a[0]) - 1.0) < 1e-15 and abs(float(r_a[-1])) < 1e-15
+assert abs(A * (L - A) / L - 2.4) < 1e-15 and abs(float(m[0])) < 1e-15 and abs(float(m[-1])) < 1e-15
 ax_m.plot(xi, m, color="C0", lw=1.2)
 shade(ax_m, xi, m)
 ax_m.text(A, A * (L - A) / L + 0.12, f"$a(L-a)/L$ = {A*(L-A)/L:g}",
@@ -88,4 +92,5 @@ ax_m.set_xlim(0, L)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig090_influence_lines.{ext}")
+plt.close(fig)
 print("saved fig090_influence_lines.png / .pdf")

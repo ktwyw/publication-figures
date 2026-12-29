@@ -60,19 +60,32 @@ for g, name in enumerate(groups):
 
 # loadings as arrows, scaled to the score cloud
 arrow_scale = 0.55 * np.abs(scores[:, :2]).max() / np.abs(Vt[:2]).max()
+label_Pos = {
+    "Leaf area": ((-4, -2), "right", "center"),
+    "Height": ((3, 4), "left", "bottom"),
+    "Leaf N": ((-4, 0), "right", "center"),
+    "SLA": ((0, -4), "center", "top"),
+    "Seed mass": ((-4, 2), "right", "bottom"),
+    "Wood density": ((-3, -4), "right", "top"),
+}
 for k, name in enumerate(features):
     vx, vy = Vt[0, k] * arrow_scale, Vt[1, k] * arrow_scale
     ax.annotate("", xy=(vx, vy), xytext=(0, 0),
                 arrowprops=dict(arrowstyle="-|>", lw=0.8, color="0.3",
                                 mutation_scale=7))
-    ax.text(vx * 1.12, vy * 1.12, name, fontsize=6, color="0.25",
-            ha="center", va="center")
+    ofs, ha_lbl, va_lbl = label_Pos[name]
+    ax.annotate(name, (vx, vy), xytext=ofs, textcoords="offset points",
+                fontsize=6, color="0.25", ha=ha_lbl, va=va_lbl)
 
-ax.margins(0.12)
+ax.margins(0.14)
 ax.set_xlabel(f"PC1 ({explained[0]:.1f}%)")
 ax.set_ylabel(f"PC2 ({explained[1]:.1f}%)")
-ax.legend(loc="upper left", fontsize=6, markerscale=1.3)
+ax.legend(loc="upper right", fontsize=6, markerscale=1.3)
+
+assert np.isclose(explained.sum(), 100.0)
+assert np.allclose(Z @ Vt.T, scores)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig027_pca_biplot.{ext}")
+plt.close(fig)
 print("saved fig027_pca_biplot.png / .pdf")

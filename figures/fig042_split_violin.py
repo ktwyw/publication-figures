@@ -30,8 +30,10 @@ def half_violin(ax, data, pos, side, color):
     verts = body.get_paths()[0].vertices
     if side == "left":
         verts[:, 0] = np.clip(verts[:, 0], -np.inf, pos)
+        assert np.all(verts[:, 0] <= pos + 1e-12)
     else:
         verts[:, 0] = np.clip(verts[:, 0], pos, np.inf)
+        assert np.all(verts[:, 0] >= pos - 1e-12)
     body.set_facecolor(color)
     body.set_edgecolor("none")
     body.set_alpha(0.8)
@@ -54,6 +56,11 @@ ax.legend(handles=[Patch(color="C0", label="Control"),
                    Patch(color="C1", label="Treated")],
           loc="upper left", fontsize=6.5)
 
+gains = np.array([np.median(t) - np.median(c) for c, t in zip(control, treated)])
+assert int(np.argmax(gains)) == cell_types.index("Effector")
+assert gains[cell_types.index("Treg")] < 0.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig042_split_violin.{ext}")
+plt.close(fig)
 print("saved fig042_split_violin.png / .pdf")

@@ -18,6 +18,7 @@ Statistics: n = 24 taxa x 8 traits; colour, trait z-score across taxa
 z-score units; clades, four-cluster cut. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy.cluster import hierarchy
@@ -164,6 +165,8 @@ ms.panel_label(ax_tree, "a", dx_pt=-8, dy_pt=12)
 ms.panel_label(ax_heat, "b", dx_pt=-10, dy_pt=12)
 ms.assert_aligned([ax_tree, ax_heat])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig132_tree_trait_heatmap.{ext}")
+plt.close(fig)
 print("fig132_tree_trait_heatmap: saved png + pdf")

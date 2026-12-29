@@ -113,6 +113,8 @@ bar.set_label("Feature value", labelpad=-4)
 bar.outline.set_visible(False)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig125_shap_beeswarm.{ext}")
+plt.close(fig)
 print("fig125_shap_beeswarm: saved png + pdf")

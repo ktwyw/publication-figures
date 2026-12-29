@@ -16,6 +16,7 @@ Hessian of −ln L; pulls, (data − fit)/√fit; bands, ±1 and ±2.
 All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, stats
 
@@ -151,6 +152,8 @@ fig.align_ylabels([ax, ax_pull])
 
 ms.assert_aligned([ax, ax_pull], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig166_mass_peak_pulls.{ext}")
+plt.close(fig)
 print("fig166_mass_peak_pulls: saved png + pdf")

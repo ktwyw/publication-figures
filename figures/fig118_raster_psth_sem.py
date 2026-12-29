@@ -16,6 +16,7 @@ band, ± s.e.m. across trials; no hypothesis test. All spike trains are
 simulated (inhomogeneous Poisson).
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -117,6 +118,8 @@ ms.panel_label(ax_b, "b", dx_pt=-30)
 
 ms.assert_aligned([ax_a, ax_b], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig118_raster_psth_sem.{ext}")
+plt.close(fig)
 print("fig118_raster_psth_sem: saved png + pdf")

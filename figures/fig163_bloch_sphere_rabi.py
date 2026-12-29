@@ -17,6 +17,7 @@ rtol 1e-11); Bloch vector r = ⟨σ⟩ obeys dr/dt = Ω_eff × r with
 every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import integrate
@@ -131,13 +132,14 @@ ax_a.plot(*limb, color=ms.GREY, lw=0.6, zorder=2)
 
 AXIS_END, LABEL_AT = 1.45, 1.66            # x and y are foreshortened
 for direction, name, scale in (([1, 0, 0], "x", 1.0), ([0, 1, 0], "y", 1.0),
-                               ([0, 0, 1], "|0⟩", 0.86)):
+                               ([0, 0, 1], r"$|0\rangle$", 0.86)):
     direction = scale * np.array(direction, dtype=float)
     ax_a.plot(*np.outer(direction, [0, AXIS_END]), color=ms.GREY_DARK,
               lw=0.6, zorder=3)
     ax_a.text(*(LABEL_AT * direction), name, ha="center", va="center",
               fontsize=ms.FS_BODY)
-ax_a.text(0, 0, -1.22, "|1⟩", ha="center", va="center", fontsize=ms.FS_BODY)
+ax_a.text(0, 0, -1.22, r"$|1\rangle$", ha="center", va="center",
+          fontsize=ms.FS_BODY)
 
 # trajectories of the first two detunings and the axis each precesses about
 for detuning in DETUNINGS[:2]:
@@ -160,9 +162,10 @@ ax_a.set_box_aspect((1, 1, 1), zoom=1.32)
 for set_lim in (ax_a.set_xlim, ax_a.set_ylim, ax_a.set_zlim):
     set_lim(-1.3, 1.3)
 ax_a.set_axis_off()
-fig.text(54 / 183, 73.5 / 80, "Start in |0⟩ (filled dot)",
+fig.text(54 / 183, 73.5 / 80, r"Start in $|0\rangle$ (filled dot)",
          fontsize=ms.FS_TICK, va="center")
-fig.text(6 / 183, 9 / 80, "Resonant, Δ = 0:\ngreat circle through |1⟩",
+fig.text(6 / 183, 9 / 80,
+         "Resonant, Δ = 0:\n" r"great circle through $|1\rangle$",
          color=COLOURS[0.0], fontsize=ms.FS_TICK, va="center",
          linespacing=1.2)
 fig.text(88 / 183, 9 / 80, "Detuned, Δ = Ω: cone about the\ndashed axis, "
@@ -203,6 +206,8 @@ ms.panel_label(ax_b, "b", dx_pt=-28)
 fig.text(4 / 183, 73.4 / 80, "a", fontsize=ms.FS_PANEL, fontweight="bold",
          color="black", ha="left", va="bottom")
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig163_bloch_sphere_rabi.{ext}")
+plt.close(fig)
 print("fig163_bloch_sphere_rabi: saved png + pdf")

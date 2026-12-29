@@ -214,6 +214,8 @@ fig.text(4 / 183, 76.4 / 82, "a", fontsize=ms.FS_PANEL, fontweight="bold",
          color="black", ha="left", va="bottom")
 ms.assert_aligned([ax_b, ax_cbar], edges=("bottom",))   # top: the arrow tip
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig150_energy_landscape_3d.{ext}")
+plt.close(fig)
 print("fig150_energy_landscape_3d: saved png + pdf")

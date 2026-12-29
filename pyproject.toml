@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "publication-figures"
+version = "3.1.0"
+description = "Two hundred standalone, equation-derived, self-checking Matplotlib scripts with shared publication layout modules and an illustrated craft guide."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT AND CC-BY-4.0" }
+authors = [
+  { name = "Yanwei Wang", email = "wangyanwei@gmail.com" },
+]
+keywords = [
+  "matplotlib",
+  "scientific-visualization",
+  "publication-figures",
+  "data-visualization",
+  "reproducibility",
+  "engineering",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Education",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "matplotlib>=3.9,<4",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://ktwyw.github.io/publication-figures/"
+Repository = "https://github.com/ktwyw/publication-figures"
+Documentation = "https://ktwyw.github.io/publication-figures/"
+Issues = "https://github.com/ktwyw/publication-figures/issues"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["_site"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

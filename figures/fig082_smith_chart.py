@@ -62,11 +62,18 @@ g_l = gamma(Z_L)
 mag = abs(g_l)
 
 # step 1: series line, constant |Gamma|, clockwise onto the r = 1 circle
+# Exact analytical intersection: |j*x1 / (2 + j*x1)| == |Gamma_L|
+x1 = 2.0 * mag / np.sqrt(1.0 - mag**2)                       # sqrt(13/6)
+g_1 = gamma(1.0 + 1j * x1)
+assert abs(abs(g_1) - abs(g_l)) < 1e-12
+assert abs(((1.0 + g_1) / (1.0 - g_1)).real - 1.0) < 1e-12
+assert abs(gamma(1.0 + 1j * x1 - 1j * x1)) < 1e-15
+
 gx, gy = circle(0, 0, mag)
 ax.plot(gx, gy, ls="--", lw=0.7, color="C0")                # VSWR circle
 th_l = np.degrees(np.angle(g_l)) % 360
-g_1 = 0.35 + 0.477j                                          # on r = 1
-th_1 = np.degrees(np.angle(g_1))
+th_1 = np.degrees(np.angle(g_1)) % 360
+elec_len = ((th_l - th_1) % 360.0) / 720.0
 th = np.radians(np.linspace(th_l, th_1, 120))                # decreasing
 ax.plot(mag * np.cos(th), mag * np.sin(th), color="C0", lw=1.6, zorder=5)
 k = 60
@@ -74,8 +81,8 @@ ax.annotate("", xy=(mag * np.cos(th[k + 3]), mag * np.sin(th[k + 3])),
             xytext=(mag * np.cos(th[k]), mag * np.sin(th[k])),
             arrowprops=dict(arrowstyle="-|>", lw=1.2, color="C0"))
 
-# step 2: series capacitor, along r = 1 from x = +1.468 to 0
-x_arr = np.linspace(1.468, 0, 120)
+# step 2: series capacitor, along r = 1 from x = +x1 to 0
+x_arr = np.linspace(x1, 0.0, 120)
 g_c = gamma(1 + 1j * x_arr)
 ax.plot(g_c.real, g_c.imag, color="C1", lw=1.6, zorder=5)
 ax.annotate("", xy=(g_c.real[88], g_c.imag[88]),
@@ -88,11 +95,11 @@ for pt, mfc in ((g_l, "C0"), (g_1, "white"), (0 + 0j, "C1")):
 
 ax.annotate(r"$z_L = 0.3 - j0.4$", (g_l.real, g_l.imag), xytext=(-8, -12),
             textcoords="offset points", fontsize=6.5, ha="right", color="C0")
-ax.annotate(r"line, $\ell \approx 0.24\lambda$", xy=(-0.47, 0.36),
+ax.annotate(rf"line, $\ell \approx {elec_len:.2f}\lambda$", xy=(-0.47, 0.36),
             xytext=(-1.18, 0.72), fontsize=6.5, color="C0",
             arrowprops=dict(arrowstyle="-", lw=0.6, color="C0"))
-ax.annotate(r"series C, $x = -1.47$", xy=(0.265, 0.441),
-            xytext=(0.57, 0.57), fontsize=6.5, color="C1",
+ax.annotate(rf"series C, $x = -{x1:.2f}$", xy=(0.265, 0.441),
+            xytext=(0.78, 0.74), fontsize=6.5, color="C1",
             arrowprops=dict(arrowstyle="-", lw=0.6, color="C1"))
 ax.text(0.035, -0.085, "match, $z = 1$", fontsize=6.5, ha="left",
         color="C1")
@@ -112,4 +119,5 @@ ax.set_ylim(-1.38, 1.34)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig082_smith_chart.{ext}")
+plt.close(fig)
 print("saved fig082_smith_chart.png / .pdf")

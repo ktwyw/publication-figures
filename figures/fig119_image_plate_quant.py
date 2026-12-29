@@ -20,6 +20,7 @@ The images are computer-generated in this script, not microscopy; all
 data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 from scipy import stats
@@ -184,6 +185,8 @@ gutters = [boxes[0][1][0] - boxes[0][0][2], boxes[0][2][0] - boxes[0][1][2],
            boxes[0][0][1] - boxes[1][0][3]]
 assert max(gutters) - min(gutters) < 0.1, gutters
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig119_image_plate_quant.{ext}")
+plt.close(fig)
 print("fig119_image_plate_quant: saved png + pdf")

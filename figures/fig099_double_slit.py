@@ -27,6 +27,16 @@ envelope = np.sinc(x) ** 2                         # sinc^2(beta), numpy sinc
 fringes = np.cos(D_OVER_A * beta) ** 2
 I = fringes * envelope
 
+# Self-checks: missing interference order m = +/-4 (x = +/-1 when d = 4a) has
+# intensity < 1e-15, and principal maxima m = 0..3 touch the sinc^2 envelope
+for x_null in (-1.0, 1.0):
+    i_null = float(np.cos(D_OVER_A * np.pi * x_null) ** 2 * np.sinc(x_null) ** 2)
+    assert i_null < 1e-15
+for m_ord in range(0, 4):
+    x_m = m_ord / D_OVER_A
+    i_m = float(np.cos(D_OVER_A * np.pi * x_m) ** 2 * np.sinc(x_m) ** 2)
+    assert abs(i_m - float(np.sinc(x_m) ** 2)) < 1e-15
+
 fig, (ax_s, ax) = plt.subplots(2, 1, figsize=(4.2, 3.1),
                                height_ratios=[0.16, 1.0], sharex=True)
 
@@ -62,4 +72,5 @@ ax.set_ylabel(r"intensity, $I/I_0$")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig099_double_slit.{ext}")
+plt.close(fig)
 print("saved fig099_double_slit.png / .pdf")

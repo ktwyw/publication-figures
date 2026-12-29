@@ -42,6 +42,11 @@ cbar = fig.colorbar(pc, ax=ax, pad=0.015)
 cbar.set_label("Electricity demand (MW)")
 cbar.outline.set_linewidth(0.8)
 
+assert demand.shape == (24, 365)
+assert demand[:, days % 7 < 5].mean() > demand[:, days % 7 >= 5].mean()
+assert demand[18:21, :].mean() > demand[2:5, :].mean()
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig040_carpet_plot.{ext}")
+plt.close(fig)
 print("saved fig040_carpet_plot.png / .pdf")

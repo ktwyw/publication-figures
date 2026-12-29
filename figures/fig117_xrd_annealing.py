@@ -17,6 +17,7 @@ sticks, reference positions and relative intensities. All patterns are
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_hex, to_rgb
 from matplotlib.ticker import MultipleLocator
@@ -128,6 +129,8 @@ ax.set_xlabel("2θ (degrees)")
 ax.set_ylabel("Normalised intensity (offset)")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig117_xrd_annealing.{ext}")
+plt.close(fig)
 print("fig117_xrd_annealing: saved png + pdf")

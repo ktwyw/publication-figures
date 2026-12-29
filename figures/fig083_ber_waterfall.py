@@ -31,7 +31,7 @@ snr_db = np.linspace(-3, 20, 500)
 g = 10 ** (snr_db / 10)
 
 curves = [
-    ("BPSK / QPSK", qfunc(np.sqrt(2 * g)), "C0", 6.9, "right"),
+    ("BPSK / QPSK", qfunc(np.sqrt(2 * g)), "C0", 6.3, "right"),
     ("16-QAM", 0.75 * qfunc(np.sqrt(0.8 * g)), "C1", 11.4, "left"),
     ("64-QAM", (7 / 12) * qfunc(np.sqrt(18 / 63 * g)), "C2", 15.6, "left"),
 ]
@@ -46,7 +46,7 @@ for name, pb, color, x_lab, ha in curves:
     ax.semilogy(snr_db, pb, color=color, lw=1.2)
     ax.text(x_lab, 1.3e-3, name, fontsize=6.5, color=color, ha=ha)
 ax.semilogy(snr_db, coded, color="C0", lw=1.0, ls="--")
-ax.text(1.1, 1.1e-2, "coded\n(6 dB, illustrative)", fontsize=6,
+ax.text(2.4, 1.5e-4, "coded\n(6 dB, illustrative)", fontsize=6,
         color="C0", ha="left")
 
 # coding-gain arrow at P_b = 1e-5
@@ -56,10 +56,18 @@ ax.annotate("", xy=(x_cod, 1e-5), xytext=(x_unc, 1e-5),
 ax.text((x_unc + x_cod) / 2, 1.7e-5, "coding gain", fontsize=6,
         color="0.35", ha="center")
 
-ax.axvline(10 * np.log10(np.log(2)), ls="--", lw=0.9, color="C3")
-ax.text(10 * np.log10(np.log(2)) - 0.38, 2.5e-7,
+shannon_db = 10.0 * np.log10(np.log(2.0))
+# Self-checks: ultimate Shannon limit Eb/N0 -> ln(2) (-1.5917 dB), Q(0) = 0.5,
+# and modulation BER ordering at 10 dB
+assert abs(shannon_db - (-1.591745)) < 1e-5
+assert abs(float(qfunc(0.0)) - 0.5) < 1e-15
+idx_10db = int(np.argmin(np.abs(snr_db - 10.0)))
+assert curves[0][1][idx_10db] < curves[1][1][idx_10db] < curves[2][1][idx_10db]
+
+ax.axvline(shannon_db, ls="--", lw=0.9, color="C3")
+ax.text(shannon_db - 0.22, 2.5e-7,
         r"Shannon limit ($-1.59$ dB)", rotation=90, fontsize=6,
-        color="C3", va="bottom")
+        color="C3", ha="right", va="bottom")
 
 ax.set_xlim(-3, 20)
 ax.set_ylim(1e-7, 0.7)
@@ -68,4 +76,5 @@ ax.set_ylabel(r"bit error probability, $P_b$")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig083_ber_waterfall.{ext}")
+plt.close(fig)
 print("saved fig083_ber_waterfall.png / .pdf")

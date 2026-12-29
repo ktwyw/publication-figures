@@ -53,6 +53,10 @@ ax.set_ylim(0, 100)
 ax.set_xlabel("Year")
 ax.set_ylabel("Share of generation (%)")
 
+assert np.allclose(sum(shares.values()), 100.0)
+assert np.isclose(cum, 100.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig021_stacked_composition.{ext}")
+plt.close(fig)
 print("saved fig021_stacked_composition.png / .pdf")

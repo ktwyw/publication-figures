@@ -57,6 +57,15 @@ ax.set_ylabel("NO$_2$ (\u00b5g m$^{-3}$)")
 ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2,
           fontsize=6.5, borderaxespad=0)
 
+assert rolling.size == no2.size - WIN + 1
+assert no2[peak] == no2.max()
+pre_m = dates < np.datetime64("2020-03-15")
+lock_m = (dates >= np.datetime64("2020-03-15")) & (dates < np.datetime64("2020-06-01"))
+lez_m = (dates >= np.datetime64("2021-04-01")) & (dates < np.datetime64("2022-01-01"))
+assert no2[lock_m].mean() < no2[pre_m].mean()
+assert no2[lez_m].mean() < no2[pre_m].mean()
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig029_time_series_events.{ext}")
+plt.close(fig)
 print("saved fig029_time_series_events.png / .pdf")

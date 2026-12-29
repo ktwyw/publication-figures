@@ -39,7 +39,9 @@ def ph_curve(pka):
             a_minus = ca if pka is None else ca * 10**-pka / (10**-pka + h)
             return h + cb - KW / h - a_minus
 
-        ph[i] = -np.log10(brentq(f, 1e-14, 1.0, xtol=1e-16))
+        ph_sol = brentq(lambda p: f(10.0 ** (-p)), 0.0, 14.0, xtol=1e-14)
+        assert abs(f(10.0 ** (-ph_sol))) < 1e-12
+        ph[i] = ph_sol
     return ph
 
 
@@ -53,6 +55,7 @@ ax.axvline(V_EQ, ls="--", lw=0.8, color="0.6")
 ax.text(V_EQ + 1.2, 0.55, "equivalence", fontsize=6, color="0.5",
         rotation=90, va="bottom")
 
+half_pts = {}
 for pka, color, tag in CASES:
     ph = ph_curve(pka)
     ax.plot(vb, ph, color=color, lw=1.1)
@@ -60,14 +63,22 @@ for pka, color, tag in CASES:
         ax.text(30, 1.08, "strong acid", fontsize=6.5, color=color,
                 ha="center")
     else:
-        ax.plot(V_EQ / 2, pka, "o", ms=3.2, mfc="white", mec=color,
+        ph_half = float(np.interp(V_EQ / 2.0, vb, ph))
+        half_pts[pka] = ph_half
+        ax.plot(V_EQ / 2.0, ph_half, "o", ms=3.2, mfc="white", mec=color,
                 mew=1.0, zorder=5)
         ax.text(13, pka - 0.92, f"p$K_a$ = {pka}", fontsize=6.5,
                 color=color)
 
-ax.annotate("half-equivalence:\npH = p$K_a$", xy=(V_EQ / 2, 5),
-            xytext=(37.5, 3.15), fontsize=6.5, color="C1",
-            arrowprops=dict(arrowstyle="-|>", lw=0.7, color="C1"))
+# Self-checks: Henderson-Hasselbalch accuracy at pKa = 5 & finite-[H+] shift at pKa = 3
+assert abs(half_pts[5] - 5.0) < 1e-3
+assert half_pts[3] - 3.0 > 0.02
+
+ax.annotate("half-equivalence\n(pH $\\approx$ p$K_a$)",
+            xy=(V_EQ / 2.0, half_pts[9] + 0.12),
+            xytext=(4.5, 12.1), fontsize=6.5, color="C3",
+            ha="left", va="center",
+            arrowprops=dict(arrowstyle="-|>", lw=0.7, color="C3"))
 
 ax.set_xlim(0, 100)
 ax.set_ylim(0, 14)
@@ -79,4 +90,5 @@ ax.text(0.98, 0.03, "50 mL of 0.1 M acid + 0.1 M NaOH",
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig095_titration_curves.{ext}")
+plt.close(fig)
 print("saved fig095_titration_curves.png / .pdf")

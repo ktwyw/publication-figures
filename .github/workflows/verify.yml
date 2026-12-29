@@ -2,29 +2,38 @@ name: verify
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
-  figures-and-guide:
+  figures-tests-and-guide:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
-      - name: Render all figures (built-in self-checks assert)
-        run: make check
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Lint syntax and undefined names
+        run: ruff check .
+      - name: Render and self-check all 200 figures under -W error
+        run: python tools/verify_all.py --render
+      - name: Run pytest suite
+        run: pytest
       - name: Install LaTeX for the guide
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-recommended texlive-latex-extra
-      - name: Build the guide
+      - name: Build the PDF guide
         run: make guide
-      - name: Rebuild the gallery
-        run: make gallery
+      - name: Rebuild the gallery and interactive site
+        run: |
+          make gallery
+          make site
       - name: Upload guide PDF
         uses: actions/upload-artifact@v4
         with:

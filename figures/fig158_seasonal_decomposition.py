@@ -21,6 +21,7 @@ data are simulated.
 """
 
 import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 
@@ -108,9 +109,9 @@ axs[3].plot(dates[[0, -1]], [0, 0], color=ms.GREY_LIGHT, lw=0.5, zorder=0)
 note = dict(fontsize=ms.FS_TICK, va="top", color=ms.GREY_DARK)
 axs[0].text(0.012, 0.93, f"Monthly means, n = {n}", transform=axs[0].transAxes,
             **note)
-axs[1].text(0.012, 0.93, "Centred 12-month moving average: mean growth "
-            f"{growth:.2f} ppm yr⁻¹ (simulated {true_growth:.2f})",
-            transform=axs[1].transAxes, **note)
+axs[1].text(0.012, 0.93, "12-month moving average: mean growth "
+            rf"{growth:.2f} ppm yr$^{{-1}}$ (simulated {true_growth:.2f})",
+            transform=axs[1].transAxes, **{**note, "fontsize": ms.FS_MATH})
 axs[2].text(0.012, 0.93, "Month means of the detrended series: one fixed "
             f"cycle, {np.ptp(seasonal):.1f} ppm peak to trough",
             transform=axs[2].transAxes, **note)
@@ -130,6 +131,8 @@ fig.align_ylabels(axs)
 
 ms.assert_aligned(axs, edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig158_seasonal_decomposition.{ext}")
+plt.close(fig)
 print("fig158_seasonal_decomposition: saved png + pdf")

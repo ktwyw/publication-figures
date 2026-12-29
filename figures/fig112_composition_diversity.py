@@ -13,6 +13,7 @@ Statistics: n = 8 individuals per group; box, median and IQR; whiskers,
 All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -122,6 +123,8 @@ ms.panel_label(ax_b, "b")
 
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig112_composition_diversity.{ext}")
+plt.close(fig)
 print("fig112_composition_diversity: saved png + pdf")

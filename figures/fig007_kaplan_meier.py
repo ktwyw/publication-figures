@@ -70,6 +70,8 @@ fig, (ax, ax_t) = plt.subplots(2, 1, figsize=(3.6, 3.4),
 medians = []
 for label, (obs, ev, color) in arms.items():
     ts, ss = km_curve(obs, ev)
+    assert ts[0] == 0.0 and ss[0] == 1.0 and np.all(np.diff(ss) <= 0.0)
+    assert int(np.sum(obs >= 0.0)) == 90
     ax.step(np.append(ts, FOLLOW_UP), np.append(ss, ss[-1]), where="post",
             color=color, lw=1.3, label=f"{label} ($n$ = {obs.size})")
     censored = obs[~ev]
@@ -105,6 +107,10 @@ for row_y, (label, (obs, ev, color)) in zip((0.62, 0.20), arms.items()):
         ax_t.text(tq, row_y, str(int(np.sum(obs >= tq))),
                   ha="center", va="center", fontsize=6.5)
 
+med_ctrl, med_trt = medians[0][0], medians[1][0]
+assert 0.0 < med_ctrl < med_trt and p_lr < 0.01
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig007_kaplan_meier.{ext}")
+plt.close(fig)
 print("saved fig007_kaplan_meier.png / .pdf")

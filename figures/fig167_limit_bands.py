@@ -18,6 +18,7 @@ point; bands, central 68.3% and 95.4% of the toy limits; observed, one
 background-only dataset. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, stats
 
@@ -127,11 +128,15 @@ order = [4, 2, 1, 0, 3]
 ax.legend([handles[k] for k in order], [labels[k] for k in order],
           loc="upper right", bbox_to_anchor=(1.0, 1.0), handlelength=1.8,
           handletextpad=0.8)
-ax.text(0.985, 0.60, f"L = {LUMI:.0f} fb⁻¹\n{N_TOYS:,} toys per mass point",
-        transform=ax.transAxes, fontsize=ms.FS_SMALL, color=ms.GREY_DARK,
+ax.text(0.985, 0.60,
+        rf"$L$ = {LUMI:.0f} fb$^{{-1}}$" "\n"
+        f"{N_TOYS:,} toys per mass point",
+        transform=ax.transAxes, fontsize=ms.FS_MATH, color=ms.GREY_DARK,
         ha="right", va="top", linespacing=1.3)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig167_limit_bands.{ext}")
+plt.close(fig)
 print("fig167_limit_bands: saved png + pdf")

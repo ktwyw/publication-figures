@@ -28,6 +28,7 @@ S = np.where(D < D_C, D * KS / (MU - D), S0)
 X = np.where(D < D_C, Y * (S0 - D * KS / (MU - D)), 0.0)
 prod = D * X
 assert abs(D[np.argmax(prod)] - D_OPT) < 0.02      # analytic == numeric
+assert abs(D_C * KS / (MU - D_C) - S0) < 1e-11     # washout threshold S*(D_c) == S0
 
 # ------------------------------------------------------------- PLOT ----
 fig, ax = plt.subplots(figsize=(3.9, 2.9))
@@ -49,18 +50,23 @@ ax2.annotate("$D_{opt} = \\mu_m\\,(1-\\sqrt{K_s/(K_s+S_0)})$",
              (D_OPT, P_OPT), xytext=(-8, 10), textcoords="offset points",
              fontsize=6.5, color="C2", ha="right")
 
-ax.text(0.28, 133, "biomass, $X$", fontsize=7, color="C0")
-ax.text(2.05, 40, "effluent substrate, $S$", fontsize=7, color="C1",
-        ha="center", va="top")
-ax2.text(1.05, 160, "productivity, $D\\,X$", fontsize=7, color="C2")
+ax.text(0.12, 136, r"biomass, $X^*$", fontsize=7, color="C0",
+        ha="left", va="bottom")
+ax.text(1.62, 54, r"effluent substrate, $S^*$", fontsize=7, color="C1",
+        ha="center", va="bottom", rotation=22, rotation_mode="anchor")
+ax2.annotate(r"productivity, $D \cdot X^*$",
+             xy=(1.42, float(np.interp(1.42, D, prod))),
+             xytext=(0.18, 178), fontsize=7, color="C2",
+             ha="left", va="center",
+             arrowprops=dict(arrowstyle="-|>", lw=0.65, color="C2"))
 
-ax.text(0.03, 0.075, f"$\\mu_m$ = {MU:g} d$^{{-1}}$, $K_s$ = {KS:g}, "
+ax.text(0.03, 0.96, f"$\\mu_m$ = {MU:g} d$^{{-1}}$, $K_s$ = {KS:g}, "
         f"$Y$ = {Y:g}, $S_0$ = {S0:g} mg/L",
-        transform=ax.transAxes, fontsize=5.8, color="0.4")
+        transform=ax.transAxes, fontsize=5.8, color="0.4", va="top")
 
 ax.set_xlim(0, 3.6)
-ax.set_ylim(0, 265)
-ax2.set_ylim(0, 265)
+ax.set_ylim(0, 285)
+ax2.set_ylim(0, 285)
 ax.set_xlabel("dilution rate, $D$ (d$^{-1}$)")
 ax.set_ylabel(r"concentration (mg L$^{-1}$)")
 ax2.set_ylabel(r"productivity, $D\,X$ (mg L$^{-1}$ d$^{-1}$)",
@@ -70,5 +76,6 @@ ax2.spines["right"].set_color("C2")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig092_activated_sludge.{ext}")
+plt.close(fig)
 print(f"saved fig092_activated_sludge.png / .pdf  "
       f"(D_c = {D_C:.2f}, D_opt = {D_OPT:.2f} d^-1)")

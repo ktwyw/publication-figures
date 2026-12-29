@@ -16,6 +16,7 @@ Data: 9 items scored at 8 periods (arbitrary units); ranks by
 descending score; no hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -127,6 +128,8 @@ ax.tick_params(axis="y", length=0, pad=42)
 ax.set_ylabel("Rank")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig144_bump_chart.{ext}")
+plt.close(fig)
 print("fig144_bump_chart: saved png + pdf")

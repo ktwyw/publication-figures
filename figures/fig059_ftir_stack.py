@@ -44,7 +44,16 @@ for center, _ in bands:
     ax.axvline(center, color="0.88", ls=":", lw=0.7, zorder=0)
 
 for i, (label, peaks) in enumerate(samples):
-    y = 97 - sum(dip(*p) for p in peaks) + rng.normal(0, 0.35, wn.size)
+    # Beer-Lambert transmittance T(%) = 100 * 10^(-A) from Gaussian absorbance bands
+    absorbance = 0.013 + sum(dip(c, w, -np.log10(1.0 - d / 100.0))
+                             for c, w, d in peaks)
+    y_clean = 100.0 * 10.0 ** (-absorbance)
+    assert np.all((y_clean > 0.0) & (y_clean <= 100.0))
+    if label == "Crosslinked":
+        c_oh = wn[np.argmin(y_clean[(wn > 3100) & (wn < 3600)])
+                  + np.searchsorted(-wn, -3600)]
+        assert abs(c_oh - 3350.0) < 5.0
+    y = y_clean + rng.normal(0, 0.35, wn.size)
     offset = 30 * i
     ax.plot(wn, y + offset, lw=0.7, color=f"C{i}")
     ax.text(430, 99 + offset, label, ha="right", va="bottom", fontsize=6.5,
@@ -55,6 +64,7 @@ for center, name in bands:
             rotation=60, ha="left", va="bottom", fontsize=5.5, color="0.3")
 
 ax.set_xlim(4000, 400)                       # reversed, IR convention
+assert ax.get_xlim()[0] > ax.get_xlim()[1]
 ax.set_ylim(35, 172)
 ax.set_yticks([])
 ax.set_xlabel("Wavenumber (cm$^{-1}$)")
@@ -62,4 +72,5 @@ ax.set_ylabel("Transmittance (%, offset)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig059_ftir_stack.{ext}")
+plt.close(fig)
 print("saved fig059_ftir_stack.png / .pdf")

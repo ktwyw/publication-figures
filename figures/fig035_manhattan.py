@@ -57,6 +57,14 @@ ax.set_xlabel("Chromosome")
 ax.set_ylabel(r"$-\log_{10}(P)$")
 ax.tick_params(axis="x", length=0)
 
+assert np.isclose(chr_len.sum(), 2871.0)
+assert np.isclose(offsets[-1] + chr_len[-1], chr_len.sum())
+gw_thr = -np.log10(5e-8)
+for c, mb, _, _ in loci:
+    xg = offsets[c - 1] + mb
+    assert neglogp[(chrom == c) & (np.abs(pos - xg) < 1.0)].max() > gw_thr
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig035_manhattan.{ext}")
+plt.close(fig)
 print("saved fig035_manhattan.png / .pdf")

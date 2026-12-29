@@ -50,6 +50,11 @@ ax.text(0.97, 0.04, f"Shapiro\u2013Wilk $W$ = {w_stat:.3f}\n{p_txt}, $n$ = {n}",
         transform=ax.transAxes, ha="right", va="bottom", fontsize=6.5)
 ax.legend(loc="upper left", fontsize=6)
 
+assert np.isclose(intercept + slope * t1, q1)
+assert np.isclose(intercept + slope * t3, q3)
+assert np.all(lo < hi) and p_sw < 0.05
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig024_qq_plot.{ext}")
+plt.close(fig)
 print("saved fig024_qq_plot.png / .pdf")

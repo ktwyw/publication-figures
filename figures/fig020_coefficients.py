@@ -46,6 +46,9 @@ ax.set_ylim(-0.6, len(labels) - 0.2)
 ax.set_xlabel(r"Standardized $\beta$ (95% CI)")
 ax.legend(loc="lower right", fontsize=6)
 
+assert np.all(np.diff(b_adj) >= 0.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig020_coefficients.{ext}")
+plt.close(fig)
 print("saved fig020_coefficients.png / .pdf")

@@ -20,6 +20,7 @@ transform of its eigenvector. No data: every curve is computed from the
 equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -124,12 +125,12 @@ x_full, x_half = k_full * CELL / np.pi, k_half * CELL / np.pi
 
 # a, dispersion: gap as an edgeless band, labels inside it
 ax_a.axhspan(*GAP, color=ms.GREY_LIGHT, alpha=0.45, linewidth=0, zorder=0)
-ax_a.text(0, GAP[1] - 0.035, f"√(2C/M₂) = {GAP[1]:.3f}", ha="center",
-          va="top", fontsize=ms.FS_SMALL)
+ax_a.text(0, GAP[1] - 0.02, rf"$\sqrt{{2C/M_{{2}}}}$ = {GAP[1]:.3f}",
+          ha="center", va="top", fontsize=ms.FS_MATH)
 ax_a.text(0, np.mean(GAP), "Band gap", ha="center", va="center",
           fontsize=ms.FS_TICK, fontweight="bold")
-ax_a.text(0, GAP[0] + 0.035, f"√(2C/M₁) = {GAP[0]:.3f}", ha="center",
-          va="bottom", fontsize=ms.FS_SMALL)
+ax_a.text(0, GAP[0] + 0.02, rf"$\sqrt{{2C/M_{{1}}}}$ = {GAP[0]:.3f}",
+          ha="center", va="bottom", fontsize=ms.FS_MATH)
 tangent = np.array([-0.72, 0.0, 0.72])                 # ends below the gap
 ax_a.plot(tangent, SOUND * np.abs(tangent) * np.pi / CELL, color=ms.GREY,
           lw=0.6, ls=(0, (4, 2.5)), zorder=1)
@@ -138,8 +139,9 @@ for branch in (-1, 1):
               zorder=2)
 ax_a.plot(k_chain * CELL / np.pi, omega_chain, "o", ms=3, mfc=ms.INK,
           mec="white", mew=0.5, zorder=3, clip_on=False)
-ax_a.text(0, OPTICAL_TOP + 0.07, f"√(2C(1/M₁ + 1/M₂)) = {OPTICAL_TOP:.3f}",
-          ha="center", va="bottom", fontsize=ms.FS_SMALL)
+ax_a.text(0, OPTICAL_TOP + 0.06,
+          rf"$\sqrt{{2C(1/M_{{1}} + 1/M_{{2}})}}$ = {OPTICAL_TOP:.3f}",
+          ha="center", va="bottom", fontsize=ms.FS_MATH)
 ax_a.text(0, 1.56, "Optical branch", color=COLOUR[1], ha="center",
           va="center", fontsize=ms.FS_TICK)
 ax_a.text(0.96, 0.06, "Acoustic branch", color=COLOUR[-1], ha="right",
@@ -150,7 +152,7 @@ ax_a.text(-0.96, 0.06, f"Dots: N = {N_CELLS} chain", ha="left", va="bottom",
           fontsize=ms.FS_SMALL)
 ax_a.set_ylim(0, 1.98)
 ax_a.set_yticks(np.arange(0, 1.6, 0.5))
-ax_a.set_ylabel("Frequency ω / √(C/M₂)")
+ax_a.set_ylabel(r"Frequency $\omega / \sqrt{C/M_{2}}$", fontsize=ms.FS_MATH)
 ax_a.tick_params(labelbottom=False)
 
 # b, group velocity: the acoustic branch jumps from −c to +c through k = 0
@@ -165,8 +167,8 @@ for sign, name in ((1, "+c"), (-1, "−c")):
               color=ms.GREY_DARK)
 ax_b.plot([-1, 1], [0, 0], "o", ms=3.2, mfc="white", mec=ms.INK, mew=0.7,
           zorder=4, clip_on=False)
-ax_b.text(-0.96, 0.27, f"c = a√(C/(2(M₁ + M₂))) = {SOUND:.3f}",
-          fontsize=ms.FS_SMALL, va="center")
+ax_b.text(-0.96, 0.30, rf"$c = a\sqrt{{C/[2(M_{{1}} + M_{{2}})]}}$ = {SOUND:.3f}",
+          fontsize=ms.FS_MATH, va="center")
 ax_b.text(0.96, -0.3, "Zero at the zone\nboundary (circles)", ha="right",
           va="center", fontsize=ms.FS_SMALL, linespacing=1.15)
 ax_b.set_xlim(-1, 1)
@@ -174,13 +176,16 @@ ax_b.set_xticks(np.arange(-1, 1.01, 0.5))
 ax_b.set_ylim(-0.52, 0.52)
 ax_b.set_yticks([-0.4, 0, 0.4])
 ax_b.set_xlabel("Wavevector ka/π")
-ax_b.set_ylabel("dω/dk / (a√(C/M₂))")
+ax_b.set_ylabel(r"$\mathrm{d}\omega/\mathrm{d}k \,/\, (a\sqrt{C/M_{2}})$",
+                fontsize=ms.FS_MATH)
 
 fig.align_ylabels([ax_a, ax_b])
 ms.panel_label(ax_a, "a", dx_pt=-30, dy_pt=2)
 ms.panel_label(ax_b, "b", dx_pt=-30, dy_pt=2)
 ms.assert_aligned([ax_a, ax_b], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig165_phonon_dispersion.{ext}")
+plt.close(fig)
 print("fig165_phonon_dispersion: saved png + pdf")

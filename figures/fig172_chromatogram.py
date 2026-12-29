@@ -17,6 +17,7 @@ trapezoid rule with a perpendicular drop between the critical pair;
 R_s = 1.18 Δt_R/(w½,₁ + w½,₂). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate, stats
 
@@ -136,7 +137,8 @@ first, second = (t_apex[name] for name in PAIR)
 pair_top = max((clean + drift(t))[np.abs(t - x).argmin()]
                for x in (first, second))
 ms.bracket(ax, first, second, pair_top + 14.5,
-           f"Rₛ = {resolution:.2f}", tick=1.2, text_pad=0.8)
+           rf"$R_{{\mathrm{{s}}}}$ = {resolution:.2f}", tick=1.2, text_pad=0.8,
+           fontsize=ms.FS_MATH)
 ax.annotate("Fitted\nbaseline", xy=(6.9, np.interp(6.9, t, baseline) + 0.8),
             xytext=(6.9, 15), color=ms.VERMILLION, fontsize=ms.FS_TICK,
             ha="center", va="bottom", linespacing=1.15,
@@ -181,6 +183,8 @@ ax_tab.text(0, y_sum - 0.085, "Shaded, integrated area\nabove the fitted "
 
 ms.assert_aligned([ax, ax_tab])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig172_chromatogram.{ext}")
+plt.close(fig)
 print("fig172_chromatogram: saved png + pdf")

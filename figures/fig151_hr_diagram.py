@@ -18,6 +18,7 @@ with log-normal scatter. Colour repeats the temperature axis. All data
 are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -114,15 +115,15 @@ angle = -np.degrees(np.arctan(4 * (AX_H / decades_l) / (AX_W / decades_t)))
 # iso-radius lines are broken where their label sits, contour-map style
 LABEL_T = {0.01: 3400.0, 0.1: 3400.0, 1.0: 21000.0, 10.0: 21000.0,
            100.0: 7300.0}
-GAP = 1.26                                    # half-width of the gap in T
+GAP = 1.38                                    # half-width of the gap in T
 for radius, (t_line, l_line) in iso.items():
     t_lab = LABEL_T[radius]
     for part in (t_line < t_lab / GAP, t_line > t_lab * GAP):
         ax.plot(t_line[part], l_line[part], color=ms.GREY, lw=0.5,
                 ls=(0, (4, 2.5)), zorder=1)
-    ax.text(t_lab, luminosity(radius, t_lab), f"{radius:g} R☉",
+    ax.text(t_lab, luminosity(radius, t_lab), rf"{radius:g} $R_{{\odot}}$",
             rotation=angle, rotation_mode="anchor", ha="center",
-            va="center", fontsize=ms.FS_SMALL, color=ms.GREY_DARK)
+            va="center", fontsize=ms.FS_MATH, color=ms.GREY_DARK)
 
 # hot = blue, cool = red; a thin edge keeps the pale mid-tones visible
 ax.scatter(temp, lum, c=np.log10(temp), cmap="RdYlBu", vmin=np.log10(2600),
@@ -159,16 +160,17 @@ ax.set_xticks([30000, 15000, 7500, 3500], minor=True)
 ax.xaxis.set_minor_formatter(lambda _v, _pos: "")
 ax.set_yticks(10.0 ** np.arange(-6, 7, 2))
 ax.set_yticks(10.0 ** np.arange(-5, 7, 2), minor=True)
-# Unicode exponents: mathtext superscripts would fall below 5 pt
-SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 ax.yaxis.set_major_formatter(
     lambda v, _pos: "1" if v == 1 else
-    "10" + str(int(round(np.log10(v)))).translate(SUPERSCRIPT))
+    rf"$10^{{{int(round(np.log10(v)))}}}$")
 ax.yaxis.set_minor_formatter(lambda _v, _pos: "")
+ax.tick_params(axis="y", labelsize=ms.FS_MATH)
 ax.set_xlabel("Effective temperature (K)")
-ax.set_ylabel("Luminosity (L☉)")
+ax.set_ylabel(r"Luminosity ($L_{\odot}$)", fontsize=ms.FS_MATH)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig151_hr_diagram.{ext}")
+plt.close(fig)
 print("fig151_hr_diagram: saved png + pdf")

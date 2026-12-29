@@ -19,6 +19,7 @@ kₐ = 1.2 h⁻¹; window 3-10 mg/L. The drug and its parameters are
 placeholders. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate
 
@@ -145,9 +146,9 @@ ax_a.text(11, coef_b * np.exp(-beta * 11) * 1.5, "Terminal phase,\n"
           va="bottom", fontsize=ms.FS_TICK, linespacing=1.3)
 ax_a.text(0.97, 0.96, "Line, C(t) = A exp(−αt) + B exp(−βt)\n"
           f"Points, samples (n = {T_SAMPLE.size})\n"
-          f"AUC = Dose/CL = {DOSE_IV / CL:.0f} mg h L⁻¹",
+          rf"AUC = Dose/CL = {DOSE_IV / CL:.0f} mg h L$^{{-1}}$",
           transform=ax_a.transAxes, ha="right", va="top",
-          fontsize=ms.FS_TICK, linespacing=1.35)
+          fontsize=ms.FS_MATH, linespacing=1.3)
 ax_a.set_yscale("log")
 ax_a.set_xlim(-0.6, 24.6)
 ax_a.set_ylim(*Y_LIM)
@@ -155,7 +156,7 @@ ax_a.set_xticks(np.arange(0, 25, 4))
 ax_a.spines["bottom"].set_bounds(0, 24)
 ms.plain_log_ticks(ax_a.yaxis)
 ax_a.set_xlabel("Time after intravenous bolus (h)")
-ax_a.set_ylabel("Plasma concentration (mg L⁻¹)")
+ax_a.set_ylabel(r"Plasma concentration (mg L$^{-1}$)", fontsize=ms.FS_MATH)
 
 # b, repeated dosing: accumulation into the therapeutic window
 T_END = N_DOSES * TAU
@@ -179,9 +180,10 @@ ax_b.text(T_END + 1.2, trough_ss, f"Trough\n{trough_ss:.1f}", va="center",
           color=ms.VERMILLION, fontsize=ms.FS_TICK)
 ax_b.text(1.0, TOXIC - 0.3, "Therapeutic window", va="top", color=ms.GREEN,
           fontweight="bold", fontsize=ms.FS_TICK)
-ax_b.text(1.0, TOXIC - 1.15, f"minimum effective {MEC:.0f} mg L⁻¹ to toxic "
-          f"{TOXIC:.0f} mg L⁻¹", va="top", color=ms.GREEN,
-          fontsize=ms.FS_TICK)
+ax_b.text(1.0, TOXIC - 1.15,
+          rf"minimum effective {MEC:.0f} mg L$^{{-1}}$ to toxic "
+          rf"{TOXIC:.0f} mg L$^{{-1}}$", va="top", color=ms.GREEN,
+          fontsize=ms.FS_MATH)
 ax_b.text(1.0, 12.1, f"Triangles, {DOSE_PO:.0f} mg orally every {TAU:.0f} h",
           va="center", fontsize=ms.FS_TICK)
 ax_b.set_xlim(0, T_END)
@@ -189,12 +191,14 @@ ax_b.set_ylim(0, 12.5)
 ax_b.set_xticks(TAU * np.arange(N_DOSES + 1))
 ax_b.set_yticks(np.arange(0, 12.1, 2))
 ax_b.set_xlabel("Time after first dose (h)")
-ax_b.set_ylabel("Plasma concentration (mg L⁻¹)")
+ax_b.set_ylabel(r"Plasma concentration (mg L$^{-1}$)", fontsize=ms.FS_MATH)
 
 ms.panel_label(ax_a, "a", dx_pt=-30, dy_pt=6)
 ms.panel_label(ax_b, "b", dx_pt=-24, dy_pt=6)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig184_pharmacokinetics.{ext}")
+plt.close(fig)
 print("fig184_pharmacokinetics: saved png + pdf")

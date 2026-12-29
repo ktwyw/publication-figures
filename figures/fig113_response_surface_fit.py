@@ -14,6 +14,7 @@ Statistics: n = 13 runs (circles), ordinary least squares, six
 coefficients; star, model-predicted optimum. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -110,10 +111,13 @@ for level in levels[1:-1]:                # the contour levels, echoed
 cbar.outline.set_linewidth(0.5)
 cbar.ax.tick_params(length=2, width=0.5)
 cbar.set_label("Predicted yield (%)")
-fig.text(71 / 89, 64.5 / 72, f"R² = {r_squared:.2f}", fontsize=ms.FS_TICK,
+fig.text(71 / 89, 64.5 / 72, rf"$R^2$ = {r_squared:.2f}", fontsize=ms.FS_MATH,
          ha="left", va="center", color=ms.GREY_DARK)
 
+ms.assert_aligned([ax, ax_cbar])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig113_response_surface_fit.{ext}")
+plt.close(fig)
 print("fig113_response_surface_fit: saved png + pdf")

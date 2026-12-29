@@ -62,6 +62,9 @@ ax.tick_params(bottom=False, labelbottom=False)
 ax.text(0.5, 4.25, "Singlet manifold", ha="center", fontsize=6.5, color="0.35")
 ax.text(2.0, 4.25, "Triplet manifold", ha="center", fontsize=6.5, color="0.35")
 
+assert 0.0 == states["S$_0$"][0] < states["T$_1$"][0] < states["S$_1$"][0] < states["S$_2$"][0]
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig049_energy_levels.{ext}")
+plt.close(fig)
 print("saved fig049_energy_levels.png / .pdf")

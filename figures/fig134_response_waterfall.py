@@ -15,6 +15,7 @@ with the exact (Clopper–Pearson) 95% CI; response rates by biomarker
 compared with a two-sided Fisher exact test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
@@ -153,6 +154,8 @@ ax_marker.text(0.5, -0.7, f"Patients (n = {N}), ordered by best change",
 
 ms.assert_aligned([ax, ax_marker], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig134_response_waterfall.{ext}")
+plt.close(fig)
 print("fig134_response_waterfall: saved png + pdf")

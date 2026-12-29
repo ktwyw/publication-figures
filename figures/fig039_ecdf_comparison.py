@@ -50,6 +50,10 @@ ax.set_ylabel("Cumulative probability")
 ax.set_ylim(0, 1.02)
 ax.legend(loc="lower right", fontsize=6)
 
+d_manual = float(np.max(np.abs(f_ctrl - f_trt)))
+assert abs(d_manual - stats.ks_2samp(ctrl, samples["Treatment B"]).statistic) < 1e-12
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig039_ecdf_comparison.{ext}")
+plt.close(fig)
 print("saved fig039_ecdf_comparison.png / .pdf")

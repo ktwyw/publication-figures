@@ -61,6 +61,10 @@ ax.set_xlim(-0.4, 1.4)
 ax.set_ylim(min(base.min(), follow.min()) - 6, top + 11)
 ax.set_ylabel("Systolic blood pressure (mmHg)")
 
+assert np.isclose(diff.mean(), follow.mean() - base.mean())
+assert t_res.pvalue < 1e-3 and diff.mean() + ci_half < 0.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig016_paired_slope.{ext}")
+plt.close(fig)
 print("saved fig016_paired_slope.png / .pdf")

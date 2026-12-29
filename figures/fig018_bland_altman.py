@@ -58,6 +58,11 @@ ax.set_xlabel("Mean of methods (mg dL$^{-1}$)")
 ax.set_ylabel("Difference, B \u2212 A (mg dL$^{-1}$)")
 ax.set_ylim(lower - 3.5 * ci_loa, upper + 3.5 * ci_loa)
 
+assert np.isclose(upper - bias, bias - lower) and abs(bias - 4.2) < 2.0
+frac_in = float(np.mean((diff >= lower) & (diff <= upper)))
+assert 0.88 <= frac_in <= 1.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig018_bland_altman.{ext}")
+plt.close(fig)
 print("saved fig018_bland_altman.png / .pdf")

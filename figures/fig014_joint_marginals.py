@@ -47,8 +47,10 @@ ax_right.hist(y, bins_y, density=True, color="C0", alpha=0.4, lw=0,
               orientation="horizontal")
 xx = np.linspace(x.min(), x.max(), 200)
 yy = np.linspace(y.min(), y.max(), 200)
-ax_top.plot(xx, gaussian_kde(x)(xx), color="C0", lw=1.1)
-ax_right.plot(gaussian_kde(y)(yy), yy, color="C0", lw=1.1)
+kx = gaussian_kde(x)(xx)
+ky = gaussian_kde(y)(yy)
+ax_top.plot(xx, kx, color="C0", lw=1.1)
+ax_right.plot(ky, yy, color="C0", lw=1.1)
 
 ax_top.tick_params(labelbottom=False)
 ax_top.set_yticks([])
@@ -60,6 +62,11 @@ ax_right.spines["bottom"].set_visible(False)
 ax_corner.text(0.05, 0.35, rf"$r$ = {r:.2f}" + "\n" + rf"$n$ = {n}",
                fontsize=7, va="center")
 
+assert abs(np.trapezoid(kx, xx) - 1.0) < 0.03
+assert abs(np.trapezoid(ky, yy) - 1.0) < 0.03
+assert 0.5 < r < 0.95
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig014_joint_marginals.{ext}")
+plt.close(fig)
 print("saved fig014_joint_marginals.png / .pdf")

@@ -18,6 +18,7 @@ Data: 30 leaves in 5 groups, arbitrary positive values; no hypothesis
 test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Rectangle
@@ -139,10 +140,10 @@ MM_PER_PX = 25.4 / fig.dpi
 HAIR, GUTTER, PAD = 0.15, 0.7, 0.9         # mm: leaf gap, group gap, text
 
 
-def place(x, y, text, room_w, room_h, **style):
-    """Text with its top-left corner at (x, y), kept only if it fits the
-    room; returns the height it used (mm)."""
-    label = ax.text(x, y, text, ha="left", va="top", **style)
+def place(x, y, text, room_w, room_h, ha="left", va="top", **style):
+    """Text anchored at (x, y), kept only if it fits (room_w, room_h);
+    returns the height it used (mm)."""
+    label = ax.text(x, y, text, ha=ha, va=va, **style)
     box = label.get_window_extent(renderer)
     if box.width * MM_PER_PX > room_w or box.height * MM_PER_PX > room_h:
         label.remove()
@@ -158,22 +159,28 @@ for (group, name, v), (x, y, w, h) in zip(leaves, rects):
     top = GUTTER if np.isclose(y, gy) else HAIR
     right = GUTTER if np.isclose(x + w, gx + gw) else HAIR
     bottom = GUTTER if np.isclose(y + h, gy + gh) else HAIR
+    tile_w, tile_h = w - left - right, h - top - bottom
     first = value[group_of == group].max()
     tint = 0.62 * (1 - v / first) ** 0.6     # 0 = pure group colour
     fill = (1 - tint) * np.array(to_rgb(GROUPS[group][0])) + tint
-    ax.add_patch(Rectangle((x + left, y + top), w - left - right,
-                           h - top - bottom, facecolor=fill, linewidth=0))
+    ax.add_patch(Rectangle((x + left, y + top), tile_w, tile_h,
+                           facecolor=fill, linewidth=0))
     ink = "white" if fill @ [0.2126, 0.7152, 0.0722] < 0.5 else ms.INK
     tx, ty = x + left + PAD, y + top + PAD
-    room_w, room_h = w - left - right - 2 * PAD, h - top - bottom - 2 * PAD
+    room_w, room_h = tile_w - 2 * PAD, tile_h - 2 * PAD
     if v == first:                           # group name on its lead leaf
         used = place(tx, ty, group, room_w, room_h, fontsize=ms.FS_BODY,
                      fontweight="bold", color=ink)
         ty, room_h = ty + used + 0.7, room_h - used - 0.7
-    for text in (f"{name}\n{v:.0f}", name, f"{v:.0f}"):
-        if place(tx, ty, text, room_w, room_h, fontsize=ms.FS_SMALL,
-                 color=ink, linespacing=1.15):
-            break
+    if not place(tx, ty, f"{name}\n{v:.0f}", room_w, room_h,
+                 fontsize=ms.FS_SMALL, color=ink, linespacing=1.15):
+        cx, cy = x + left + tile_w / 2, y + top + tile_h / 2
+        if not place(cx, cy, f"{name} ({v:.0f})", tile_w - 0.6, tile_h - 0.6,
+                     ha="center", va="center", fontsize=5.0, color=ink):
+            for text in (name, f"{v:.0f}"):
+                if place(tx, ty, text, room_w, room_h, fontsize=ms.FS_SMALL,
+                         color=ink):
+                    break
 
 ax.text(0.6, -1.6, "Area is proportional to value", fontsize=ms.FS_TICK,
         va="bottom")
@@ -182,6 +189,8 @@ ax.text(W - 0.6, -1.6, f"{value.size} leaves in {len(GROUPS)} groups; total "
         fontsize=ms.FS_TICK, color=ms.GREY_DARK, ha="right", va="bottom")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig142_treemap_squarified.{ext}")
+plt.close(fig)
 print("fig142_treemap_squarified: saved png + pdf")

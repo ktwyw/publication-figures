@@ -37,14 +37,12 @@ ax_a.plot([P_SCALAR / BW, 128], [P_SCALAR, P_SCALAR], ls="--", lw=0.9,
 ax_a.text(20, P_SCALAR * 1.25, "no vectorisation", fontsize=6,
           color="0.45")
 ridge = P_PEAK / BW
+assert abs(BW * ridge - P_PEAK) < 1e-12
 ax_a.plot(ridge, P_PEAK, "o", ms=4.5, mfc="white", mec="black", mew=1.1,
           zorder=5)
 ax_a.plot([ridge, ridge], [4, P_PEAK], ls=":", lw=0.7, color="0.6")
-ax_a.text(ridge, 5.6, f"ridge\n$I^*$ = {ridge:g}", fontsize=6,
-          color="0.35", ha="center")
-ang = ashby.slope_angle(ax_a, 1)
-ax_a.text(0.16, BW * 0.16 * 1.45, "BW = 200 GB s$^{-1}$", rotation=ang,
-          fontsize=6, color="0.35", rotation_mode="anchor", ha="center")
+ax_a.text(ridge * 1.14, 5.6, f"ridge\n$I^*$ = {ridge:g}", fontsize=6,
+          color="0.35", ha="left")
 ax_a.text(0.40, 900, "$P_{peak}$ = 1 TFLOP s$^{-1}$", fontsize=6,
           color="0.35")
 
@@ -63,7 +61,10 @@ ax_a.text(40, 320, "compute-\nbound", fontsize=6, color="0.5",
 # ------------------------------------------- (b) Amdahl/Gustafson ----
 Np = np.logspace(0, np.log10(1024), 200)
 for p, color in [(0.5, "C0"), (0.9, "C1"), (0.99, "C2")]:
-    ax_b.plot(Np, 1 / ((1 - p) + p / Np), color=color, lw=1.2)
+    s_amd = 1.0 / ((1.0 - p) + p / Np)
+    assert abs(float(s_amd[0]) - 1.0) < 1e-12
+    assert abs(1.0 / ((1.0 - p) + p / 1e12) - 1.0 / (1.0 - p)) / (1.0 / (1.0 - p)) < 1e-9
+    ax_b.plot(Np, s_amd, color=color, lw=1.2)
     ax_b.axhline(1 / (1 - p), ls=":", lw=0.6, color=color)
     ax_b.text(1080, 1 / (1 - p), f"$p$ = {p:g}", fontsize=6.5,
               color=color, va="center")
@@ -77,14 +78,20 @@ ax_b.set_xlim(1, 1024)
 ax_b.set_ylim(1, 1200)
 ax_b.set_xlabel("processors, $N$")
 ax_b.set_ylabel("speedup, $S$")
-ang_g = ashby.slope_angle(ax_b, 1)                 # after log scales are set
-ax_b.text(40, (40 - 0.1 * 39) * 1.5, "Gustafson, $p$ = 0.9",
-          rotation=ang_g, fontsize=6.5, color="C1", rotation_mode="anchor",
-          ha="center")
 
 js.panel_label(ax_a, "a", x=-0.20)
 js.panel_label(ax_b, "b", x=-0.17)
 
+# Compute both slope angles after both panels are fully populated (constrained_layout)
+ang = ashby.slope_angle(ax_a, 1)
+ax_a.text(0.16, BW * 0.16 * 1.45, "BW = 200 GB s$^{-1}$", rotation=ang,
+          fontsize=6, color="0.35", rotation_mode="anchor", ha="center")
+ang_g = ashby.slope_angle(ax_b, 1)
+ax_b.text(40, (40 - 0.1 * 39) * 1.5, "Gustafson, $p$ = 0.9",
+          rotation=ang_g, fontsize=6.5, color="C1", rotation_mode="anchor",
+          ha="center")
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig088_roofline_amdahl.{ext}")
+plt.close(fig)
 print("saved fig088_roofline_amdahl.png / .pdf")

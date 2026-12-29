@@ -45,6 +45,11 @@ cbar = fig.colorbar(cf, ax=ax, pad=0.02)
 cbar.set_label("Yield (%)")
 cbar.outline.set_linewidth(0.8)
 
+idx_max = np.unravel_index(np.argmax(yield_), yield_.shape)
+assert abs(TT[idx_max] - T_opt) < 0.5 and abs(PP[idx_max] - pH_opt) < 0.05
+assert np.isclose(yield_.max(), 94.0, atol=0.05)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig017_contour_map.{ext}")
+plt.close(fig)
 print("saved fig017_contour_map.png / .pdf")

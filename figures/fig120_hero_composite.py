@@ -17,6 +17,7 @@ bars, mean; bands and error bars, ± s.d.; b also shows every cell; no
 hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -122,7 +123,8 @@ ax_b.set_xticks(range(len(CHECKPOINTS)), [f"Cycle {c}" for c in CHECKPOINTS])
 ax_b.tick_params(axis="x", length=0, pad=3)
 ax_b.set_ylim(0, 200)
 ax_b.set_yticks(np.arange(0, 201, 50))
-ax_b.set_ylabel("Charge-transfer resistance\n(Ω cm²)")
+ax_b.set_ylabel("Charge-transfer resistance\n(Ω cm$^2$)",
+                fontsize=ms.FS_MATH)
 ax_b.legend(loc="upper left", handlelength=1.0, handleheight=0.9)
 
 # c, robustness: rate capability
@@ -148,6 +150,8 @@ box_a, box_b, box_c = (ms.plot_area_pt(ax) for ax in (ax_a, ax_b, ax_c))
 assert abs(box_a[3] - box_b[3]) <= 1.5 and abs(box_a[1] - box_c[1]) <= 1.5
 ms.assert_aligned([ax_b, ax_c], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig120_hero_composite.{ext}")
+plt.close(fig)
 print("fig120_hero_composite: saved png + pdf")

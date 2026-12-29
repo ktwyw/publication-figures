@@ -37,19 +37,27 @@ E_NA, E_K, E_L = 50.0, -77.0, -54.387       # mV
 T_PRE, T_STEP, T_POST = 20.0, 200.0, 40.0   # ms before, during, after step
 EXAMPLES = [2.0, 5.0, 8.0, 12.0, 20.0]      # µA cm⁻², shown as traces
 SWEEP = np.arange(0.0, 22.01, 0.5)          # µA cm⁻², for the f-I curve
-BAR_MV, BAR_MS, BAR_UA = 20.0, 50.0, 10.0   # scale bars
+BAR_MV, BAR_MS, BAR_UA = 50.0, 50.0, 10.0   # scale bars
 OFFSET_MV = 125.0                           # vertical spacing of traces
+
+
+def _vtrap(x, y):
+    """Smooth x / (exp(x / y) - 1) across the removable 0/0 point x = 0."""
+    u = x / y
+    if abs(u) < 1e-7:
+        return y * (1.0 - 0.5 * u + u * u / 12.0)
+    return x / math.expm1(u)
 
 
 def rates(v):
     """Opening and closing rates (per ms) of the m, h and n gates; plain
     floats, because the solver calls this a few hundred thousand times."""
-    alpha = (0.1 * (v + 40) / (1 - math.exp(-(v + 40) / 10)),
-             0.07 * math.exp(-(v + 65) / 20),
-             0.01 * (v + 55) / (1 - math.exp(-(v + 55) / 10)))
-    beta = (4.0 * math.exp(-(v + 65) / 18),
-            1 / (1 + math.exp(-(v + 35) / 10)),
-            0.125 * math.exp(-(v + 65) / 80))
+    alpha = (0.1 * _vtrap(-(v + 40.0), 10.0),
+             0.07 * math.exp(-(v + 65.0) / 20.0),
+             0.01 * _vtrap(-(v + 55.0), 10.0))
+    beta = (4.0 * math.exp(-(v + 65.0) / 18.0),
+            1.0 / (1.0 + math.exp(-(v + 35.0) / 10.0)),
+            0.125 * math.exp(-(v + 65.0) / 80.0))
     return alpha, beta
 
 
@@ -121,12 +129,18 @@ traces = {current: run_step(current) for current in EXAMPLES}
 # scale bars as data-unit segments, so they can be checked before drawing
 T_END = T_PRE + T_STEP + T_POST
 bar_x = np.array([T_END - BAR_MS, T_END])                  # ms
-bar_y = np.array([v_rest - 55.0, v_rest - 55.0 + BAR_MV])  # mV
+bar_y = np.array([v_rest - 75.0, v_rest - 75.0 + BAR_MV])  # mV
 bar_i = np.array([0.0, BAR_UA])                            # µA cm⁻²
 bar_labels = {"mV": f"{BAR_MV:g} mV", "ms": f"{BAR_MS:g} ms",
-              "uA": f"{BAR_UA:g} µA cm⁻²"}
+              "uA": rf"{BAR_UA:g} µA cm$^{{-2}}$"}
 
 # ------------------------------------------------------- SELF-CHECK ---
+for v_sing, gate, expected_alpha in ((-40.0, 0, 1.0), (-55.0, 2, 0.1)):
+    a_at = rates(v_sing)[0][gate]
+    a_lo = rates(v_sing - 1e-6)[0][gate]
+    a_hi = rates(v_sing + 1e-6)[0][gate]
+    assert math.isfinite(a_at) and abs(a_at - expected_alpha) < 1e-15
+    assert abs(0.5 * (a_lo + a_hi) - a_at) < 1e-12
 drift = np.abs(rhs(0.0, rest, 0.0))
 assert drift[0] < 1e-6 and drift[1:].max() < 1e-12, drift
 assert np.all(np.diff(rate[rate > 0]) > 0), rate    # monotonic once firing
@@ -137,13 +151,13 @@ assert all(current in SWEEP for current in EXAMPLES)
 print(f"fig148: self-check passed (rest {v_rest:.3f} mV, |dV/dt| = "
       f"{drift[0]:.1e} mV/ms; spike counts {counts.min()}-{counts.max()} "
       f"non-decreasing over {SWEEP.size} currents; rheobase "
-      f"{rheobase:g}, sustained firing from {repetitive:g} µA cm⁻²; scale "
-      f"bars {BAR_MV:g} mV, {BAR_MS:g} ms, {BAR_UA:g} µA cm⁻²)")
+      f"{rheobase:g}, sustained firing from {repetitive:g} uA cm^-2; scale "
+      f"bars {BAR_MV:g} mV, {BAR_MS:g} ms, {BAR_UA:g} uA cm^-2)")
 
 # ------------------------------------------------------------ FIGURE --
 fig = ms.figure(183, 92)
-ax_v = ms.axes(fig, 25, 21, 92, 65)                  # traces, no axes
-ax_i = ms.axes(fig, 25, 5, 92, 12, sharex=ax_v)      # current protocol
+ax_v = ms.axes(fig, 26, 21, 91, 65)                  # traces, no axes
+ax_i = ms.axes(fig, 26, 5, 91, 12, sharex=ax_v)      # current protocol
 ax_b = ms.axes(fig, 139, 13, 39, 73)
 colours = dict(zip(EXAMPLES, plt.cm.plasma(np.linspace(0.0, 0.8, 5))))
 label_at = ax_v.get_yaxis_transform()                # x in axes fraction
@@ -151,9 +165,10 @@ label_at = ax_v.get_yaxis_transform()                # x in axes fraction
 # a, stacked traces: smallest current at the bottom, 125 mV apart
 for k, (current, (t, v, _spikes)) in enumerate(traces.items()):
     ax_v.plot(t, v + k * OFFSET_MV, color=colours[current], lw=0.7)
-    ax_v.text(-0.015, v_rest + k * OFFSET_MV, f"{current:g} µA cm⁻²",
+    ax_v.text(-0.015, v_rest + k * OFFSET_MV,
+              rf"{current:g} µA cm$^{{-2}}$",
               transform=label_at, color=colours[current], ha="right",
-              va="center", fontsize=ms.FS_TICK)
+              va="center", fontsize=ms.FS_MATH)
     ax_i.plot([0, T_PRE, T_PRE, T_PRE + T_STEP, T_PRE + T_STEP, T_END],
               [0, 0, current, current, 0, 0], color=colours[current], lw=0.7)
 ax_v.plot([0, T_END], [-65, -65], color=ms.GREY, lw=0.5, ls=(0, (1, 2)),
@@ -169,14 +184,14 @@ ax_v.text(bar_x.mean(), bar_y[0] - 5, bar_labels["ms"], ha="center",
 ax_v.text(1.01, bar_y.mean(), bar_labels["mV"], transform=label_at,
           va="center", fontsize=ms.FS_TICK)
 ax_v.set_xlim(0, T_END)
-ax_v.set_ylim(v_rest - 78, v_rest + 4 * OFFSET_MV + 118)
+ax_v.set_ylim(v_rest - 98, v_rest + 4 * OFFSET_MV + 118)
 ax_v.axis("off")
 
 ax_i.plot([T_END, T_END], bar_i, color=ms.INK, lw=1.0, solid_capstyle="butt",
           clip_on=False)
 ax_i.text(1.01, bar_i.mean(), bar_labels["uA"],
           transform=ax_i.get_yaxis_transform(), va="center",
-          fontsize=ms.FS_TICK)
+          fontsize=ms.FS_MATH)
 ax_i.text(-0.015, 0, "Injected\ncurrent", transform=ax_i.get_yaxis_transform(),
           ha="right", va="bottom", fontsize=ms.FS_TICK, color=ms.GREY_DARK)
 ax_i.set_ylim(-1, max(EXAMPLES) + 1)
@@ -190,25 +205,29 @@ for current in EXAMPLES:
               color=colours[current], mec="white", mew=0.5, zorder=3)
 # thresholds as flags: a dotted line with its label beside the top, the
 # two staggered so that neither label meets the other line or the curve
-for threshold, name, top in ((rheobase, "Rheobase", 118),
-                             (repetitive, "Sustained firing", 104)):
+for threshold, name, top in ((rheobase, "Rheobase", 122),
+                             (repetitive, "Sustained firing", 106)):
     ax_b.plot([threshold, threshold], [0, top], color=ms.GREY, lw=0.5,
               ls=(0, (1, 2)), zorder=1)
-    ax_b.text(threshold + 0.5, top, f"{name},\n{threshold:g} µA cm⁻²",
-              va="top", fontsize=ms.FS_SMALL, color=ms.GREY_DARK)
+    ax_b.text(threshold + 0.5, top,
+              rf"{name}," "\n" rf"{threshold:g} µA cm$^{{-2}}$",
+              va="top", fontsize=ms.FS_MATH, color=ms.GREY_DARK)
 ax_b.set_xlim(-0.8, 22.8)
-ax_b.set_ylim(-3, 119)
+ax_b.set_ylim(-3, 123)
 ax_b.set_xticks(np.arange(0, 21, 5))
 ax_b.set_yticks(np.arange(0, 101, 25))
 ax_b.spines["left"].set_bounds(0, 100)
 ax_b.spines["bottom"].set_bounds(0, 20)
-ax_b.set_xlabel("Injected current (µA cm⁻²)")
-ax_b.set_ylabel("Firing rate (Hz)", y=53 / 122)
+ax_b.set_xlabel(r"Injected current (µA cm$^{-2}$)", fontsize=ms.FS_MATH)
+ax_b.set_ylabel("Firing rate (Hz)", y=53 / 126)
 
-ms.panel_label(ax_v, "a", dx_pt=-64, dy_pt=-2)
+ms.panel_label(ax_v, "a", dx_pt=-67, dy_pt=-2)
 ms.panel_label(ax_b, "b", dx_pt=-28, dy_pt=-2)
 ms.assert_aligned([ax_v, ax_i], edges=("left", "right"))
+ms.assert_aligned([ax_v, ax_b], edges=("top",))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig148_hh_traces_scalebars.{ext}")
+plt.close(fig)
 print("fig148_hh_traces_scalebars: saved png + pdf")

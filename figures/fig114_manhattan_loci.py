@@ -16,6 +16,7 @@ and rounded), all drawn; dashed line, genome-wide significance
 and the locus names are placeholders.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -115,6 +116,8 @@ ax.set_ylabel("−log$_{10}$ P", fontsize=ms.FS_MATH)
 ax.spines["bottom"].set_bounds(0, genome_end)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig114_manhattan_loci.{ext}")
+plt.close(fig)
 print("fig114_manhattan_loci: saved png + pdf")

@@ -44,6 +44,11 @@ for u, color in cases:
     c, tau, w = curve(u)
     ax.plot(t, c, color=color, lw=1.2, label=f"$u$ = {u:g} cm min$^{{-1}}$")
     tb, te = tau - w * np.log((1 - CB) / CB), tau + w * np.log((1 - CB) / CB)
+    # Self-checks: logistic symmetry C(tau)/C0 == 0.5 & exact breakthrough antiderivative
+    assert abs(1.0 / (1.0 + np.exp((tau - tau) / w)) - 0.5) < 1e-15
+    assert abs(0.5 * (tb + te) - tau) < 1e-12
+    area_exact = w * (np.logaddexp(0.0, tau / w) - np.logaddexp(0.0, (tau - t[-1]) / w))
+    assert abs(float(np.trapezoid(1.0 - c, t)) - area_exact) < 1e-4
     ax.plot(tb, CB, "o", ms=3.5, color=color, zorder=4)
     ax.plot(te, CE, "s", ms=3.2, color=color, zorder=4)
     if u == 2.0:                                    # shade MTZ for one case
@@ -71,4 +76,5 @@ ax.legend(loc="upper left", bbox_to_anchor=(0.50, 0.84),
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig070_breakthrough.{ext}")
+plt.close(fig)
 print("saved fig070_breakthrough.png / .pdf")

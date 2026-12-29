@@ -1,6 +1,8 @@
 # Two Hundred Publication-Quality Figures
 
 [![verify](https://github.com/ktwyw/publication-figures/actions/workflows/verify.yml/badge.svg)](https://github.com/ktwyw/publication-figures/actions/workflows/verify.yml)
+[![pages](https://github.com/ktwyw/publication-figures/actions/workflows/pages.yml/badge.svg)](https://ktwyw.github.io/publication-figures/)
+[![Web Gallery](https://img.shields.io/badge/web%20gallery-live%20200%20figures-0072B2.svg)](https://ktwyw.github.io/publication-figures/)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 [![Figures: CC BY 4.0](https://img.shields.io/badge/figures-CC%20BY%204.0-lightgrey.svg)](LICENSE-FIGURES.md)
 
@@ -9,17 +11,17 @@ engineers actually publish -- statistics, materials characterization,
 transport phenomena, electrochemistry, Ashby charts, classics from
 across engineering, and manuscript panels for genomics, clinical
 research, machine learning, networks and imaging. Every curve is **derived from governing equations**
-(never sketched), every random draw is **seeded**, and wherever the
-physics fixes a landmark the script **checks itself** with an `assert`
+(never sketched), every random draw is **seeded**, and **every script
+checks itself** (`200 / 200`) with built-in `assert` invariants
 -- the Wien locus threads every Planck peak, Mohr circles touch the
-envelope exactly, the Carnot loop integral equals its T-s rectangle.
+envelope exactly, Pourbaix triple points close to machine precision, and
+the Carnot loop integral equals its T-s rectangle.
 One shared style sheet keeps the whole set consistent; each script
 writes a 600-dpi PNG and a submission-ready vector PDF.
 
-**The companion guide** ([`figures/figure_guide.pdf`](figures/figure_guide.pdf))
-distils the craft: Part I the eight habits these scripts embody, Part II
-the illustrated catalog of all 200, Part III sixteen named failure
-patterns (each harvested from a real bug), Part IV working checklists.
+**Interactive web gallery & companion PDF guide:**
+- **Live searchable showcase:** [https://ktwyw.github.io/publication-figures/](https://ktwyw.github.io/publication-figures/) -- filter all 200 figures by section (`A`--`K`), domain, or Matplotlib technique, inspect full-resolution PNGs and vector PDFs, and copy any standalone Python script in one click.
+- **Typeset PDF craft guide:** ([`figures/figure_guide.pdf`](figures/figure_guide.pdf)) -- Part I the eight habits these scripts embody, Part II the illustrated catalog of all 200, Part III seventeen named failure patterns (each harvested from a real bug), Part IV working checklists.
 
 ## Quick start
 
@@ -28,8 +30,8 @@ git clone https://github.com/ktwyw/publication-figures.git
 cd publication-figures
 pip install -r requirements.txt
 python figures/fig001_curve_fit.py      # any script runs standalone
-make figures                            # or render all 200
-make guide gallery                      # rebuild the PDF guide + gallery
+python tools/verify_all.py --render     # or render + self-check all 200
+make guide gallery site                 # rebuild PDF guide, gallery, and web site
 ```
 
 ## The catalog
@@ -181,9 +183,13 @@ automatically, and CI re-verifies everything on push.
 
 ## Verification
 
-Every push renders every figure on GitHub Actions; the scripts'
-built-in asserts are the test suite. The guide PDF is rebuilt
-and uploaded as an artifact.
+Every push renders all 200 figures under strict `-W error` on GitHub
+Actions (`python tools/verify_all.py --render` and `pytest`), verifying
+every built-in `assert` self-check, zero missing-glyph or runtime
+warnings, the 5 pt manuscript type floor, and zero canvas-edge text
+clippings across font metrics. The typeset PDF guide is rebuilt and
+uploaded as an artifact, and the interactive web gallery is deployed to
+GitHub Pages.
 
 ## Licences & citation
 

@@ -12,11 +12,13 @@ fitted potencies keep the simulated order.
 
 Statistics: n = 3 independent experiments per concentration; symbols,
 mean; error bars, s.d.; curves, least-squares four-parameter logistic
-fits to all 27 values per compound; interval, log IC50 ± 1.96 s.e.
+fits to all 27 values per compound; interval, log IC50 ± t(0.975, 23 d.f.) s.e.
 All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
+from scipy import stats
 from scipy.optimize import curve_fit
 
 import manuscript as ms
@@ -49,21 +51,27 @@ for name, (ic50, hill, _colour, _marker) in COMPOUNDS.items():
 assert np.all(CONC_UM > 0), "a log axis needs positive concentrations"
 
 # -------------------------------------------------------------- FITS ---
+x_all = np.tile(CONC_UM, N_EXPERIMENTS)
 fits = {}
 for name, response in viability.items():
     params, covariance = curve_fit(
-        four_pl, np.tile(CONC_UM, N_EXPERIMENTS), response.ravel(),
+        four_pl, x_all, response.ravel(),
         p0=[5.0, 100.0, -1.0, 1.0], maxfev=10000)
     se_log = np.sqrt(covariance[2, 2])
+    dof = x_all.size - params.size
+    t_crit = float(stats.t.ppf(0.975, dof))
     fits[name] = dict(
-        params=params, ic50_nm=10.0 ** params[2] * 1000,
-        ci_nm=10.0 ** (params[2] + np.array([-1.96, 1.96]) * se_log) * 1000)
+        params=params, dof=dof, t_crit=t_crit,
+        ic50_nm=10.0 ** params[2] * 1000,
+        ci_nm=10.0 ** (params[2] + np.array([-t_crit, t_crit]) * se_log)
+        * 1000)
 
 # ------------------------------------------------------- SELF-CHECK ---
 for name, f in fits.items():
     bottom, top, log_ic50, _hill = f["params"]
     midpoint = four_pl(10.0 ** log_ic50, *f["params"])
     assert abs(midpoint - (bottom + top) / 2) < 1e-9, (name, midpoint)
+    assert f["dof"] == 23 and abs(f["t_crit"] - stats.t.ppf(0.975, 23)) < 1e-12
     true_nm = COMPOUNDS[name][0] * 1000
     assert f["ci_nm"][0] < true_nm < f["ci_nm"][1], (name, f["ci_nm"])
 fitted_order = sorted(fits, key=lambda name: fits[name]["ic50_nm"])
@@ -106,6 +114,8 @@ ax.text(0.03, 0.05, "n = 3 independent\nexperiments\nMean ± s.d.",
         fontsize=ms.FS_SMALL, color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig110_dose_response_ci.{ext}")
+plt.close(fig)
 print("fig110_dose_response_ci: saved png + pdf")

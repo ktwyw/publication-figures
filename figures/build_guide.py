@@ -19,7 +19,7 @@ THUMBS.mkdir(exist_ok=True)
 # ------------------------------------------------------------------ parse
 entries = []                                       # (num, stem, description)
 pat = re.compile(r"^- `(fig(\d+)_[a-z0-9_]+)\.py` \u2014 (.+)$")
-for line in (HERE / "README.md").read_text().splitlines():
+for line in (HERE / "README.md").read_text(encoding="utf-8").splitlines():
     m = pat.match(line)
     if m:
         entries.append((int(m.group(2)), m.group(1), m.group(3)))
@@ -30,7 +30,7 @@ assert len(entries) >= 100, f"parsed {len(entries)} entries"
 for _, stem, _ in entries:
     src = HERE / f"{stem}.png"
     dst = THUMBS / f"{stem}.png"
-    if not dst.exists():
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
         im = Image.open(src)
         im.thumbnail((520, 520), Image.LANCZOS)
         im.save(dst, optimize=True)
@@ -366,9 +366,9 @@ SECNOTE = {61: "This single figure carries the reproduction workflow of "
                 "\\texttt{manuscript.py}: the canvas is set in millimetres "
                 "and saved without a tight crop (89, 120 or 183\\,mm wide), "
                 "type is 7/6\\,pt with a 5\\,pt floor, panel letters sit "
-                "at a fixed point offset, and aligned plot areas are "
-                "asserted. Every script also carries a built-in check of "
-                "its own. All data are simulated.",
+                "at a fixed point offset, and aligned plot areas plus "
+                "canvas-bounds clearance are asserted. Every script also "
+                "carries a built-in check of its own. All data are simulated.",
            121: "These thirty add figure types the first 120 did not "
                 "cover: model evaluation (121--126), genomics (127--132), "
                 "clinical research (133--138), networks, flows, sets and "
@@ -435,8 +435,10 @@ TEX = r"""
 \newcommand{\pat}[2]{\needspace{4\baselineskip}\paragraph{#1.}#2}
 \title{\vspace{-1.2em}Two Hundred Publication-Quality Figures\\[2pt]
 \large A practical guide, with the complete worked-example library\vspace{-0.4em}}
-\author{Yanwei Wang \\ \small companion to the
-\texttt{publication-figures} repository \\
+\author{Yanwei Wang \\
+\small School of Engineering, Nazarbayev University, Astana, Kazakhstan \\
+\small ORCID: \href{https://orcid.org/0000-0002-8488-9833}{0000-0002-8488-9833} \\
+\small companion to the \texttt{publication-figures} repository \\
 \small (scripts \texttt{fig001}--\texttt{fig200},
 \texttt{publication.mplstyle}, \texttt{journal\_style.py}, \texttt{ashby.py},
 \texttt{manuscript.py})}
@@ -539,7 +541,7 @@ astronomy to algorithms.
 
 \section{The failure-mode catalog}
 
-Sixteen named patterns, every one harvested from a real bug in building
+Seventeen named patterns, every one harvested from a real bug in building
 this library. Each surfaced as a wrong \emph{picture} (or a crash) from
 plausible code; the render-and-inspect loop caught them all.
 
@@ -595,6 +597,15 @@ every titration label on its own curve (fig.~95); a productivity curve
 passed through the biomass label because $DX=X$ at $D=1$ there
 (fig.~92). When a label lands on a curve at one $x$, suspect the
 algebra, then move along the curve.}
+\pat{Unicode sub/superscripts vanish in Arial and Helvetica}{Linux CI
+lacks Arial and falls back to DejaVu Sans, which carries
+\texttt{U+2070}--\texttt{U+209F}, $\odot$ and $\langle\rangle$; Windows
+and macOS resolve Arial first and silently drop those glyphs (or print a
+dummy symbol when raw \texttt{\textbackslash u207b} sits beside
+\texttt{\$...\$}). Use mathtext (\texttt{\$\textbackslash mathrm\{cm\}\textasciicircum\{-2\}\$},
+\texttt{\$R\_\{\textbackslash odot\}\$}) at \texttt{FS\_MATH} (7.2\,pt)
+so every platform renders identical glyphs above 5\,pt
+(figs.~131, 148, 151--200).}
 
 \section{Checklists}
 
@@ -641,7 +652,9 @@ guide is that loop, written down.
 \end{document}
 """
 
-(HERE / "figure_guide.tex").write_text(TEX.replace("@@CATALOG@@", CATALOG))
+(HERE / "figure_guide.tex").write_text(
+    TEX.replace("@@CATALOG@@", CATALOG), encoding="utf-8"
+)
 
 for _ in range(2):
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode",

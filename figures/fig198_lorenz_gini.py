@@ -16,6 +16,7 @@ Data: n = 5,000 log-normal incomes per population, σ = 0.4, 0.8 and 1.2
 dashed, L(p) = Φ(Φ⁻¹(p) − σ). No interval shown. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -115,9 +116,9 @@ for i, (*cells, colour) in enumerate(rows):
                 fontsize=ms.FS_TICK, color=colour, fontweight=weight)
 ax.text(COLS[0], 0.745,
         f"Solid, samples (n = {N:,} each)\n"
-        "Dashed, Φ(Φ⁻¹(p) − σ)\n"
+        r"Dashed, $\Phi(\Phi^{-1}(p) - \sigma)$" "\n"
         f"Shaded area S: Gini of {SHADED} = 2S", ha="left", va="top",
-        fontsize=ms.FS_TICK, linespacing=1.3)
+        fontsize=ms.FS_MATH, linespacing=1.25)
 
 # share of the top 10% in the most unequal population
 p_cut = 1 - TOP
@@ -139,6 +140,8 @@ ax.set_xlabel("Cumulative share of population, poorest first")
 ax.set_ylabel("Cumulative share of income")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig198_lorenz_gini.{ext}")
+plt.close(fig)
 print("fig198_lorenz_gini: saved png + pdf")

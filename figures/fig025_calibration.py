@@ -68,6 +68,11 @@ ax_h.set_xlim(0, 1)
 ax_h.set_xlabel("Predicted probability")
 ax_h.set_ylabel("Count")
 
+assert int(counts.sum()) == n
+assert 0.0 < brier < 0.3 and 0.0 < ece < 0.2
+assert np.all((0.0 <= lo) & (lo <= obs) & (obs <= hi) & (hi <= 1.0))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig025_calibration.{ext}")
+plt.close(fig)
 print("saved fig025_calibration.png / .pdf")

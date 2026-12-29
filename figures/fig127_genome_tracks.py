@@ -18,6 +18,7 @@ Bonferroni threshold (0.01 / 200 bins) against the input rate, adjacent
 bins merged. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.path import Path
 from matplotlib.transforms import Affine2D
@@ -208,6 +209,8 @@ axs[0].text(bar[0] - 0.001, 1.12, "20 kb",
 
 ms.assert_aligned(axs + [ax_back], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig127_genome_tracks.{ext}")
+plt.close(fig)
 print("fig127_genome_tracks: saved png + pdf")

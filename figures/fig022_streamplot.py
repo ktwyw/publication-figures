@@ -45,6 +45,18 @@ cbar = fig.colorbar(strm.lines, cax=cax)
 cbar.set_label(r"Speed / $U_\infty$")
 cbar.outline.set_linewidth(0.8)
 
+def uv_exact(px, py):
+    pr2 = px**2 + py**2
+    return (U * (1 - R**2 * (px**2 - py**2) / pr2**2),
+            -U * 2 * R**2 * px * py / pr2**2)
+
+
+assert np.allclose(uv_exact(-R, 0.0), (0.0, 0.0))
+assert np.allclose(uv_exact(R, 0.0), (0.0, 0.0))
+assert np.allclose(uv_exact(0.0, R), (2.0 * U, 0.0))
+assert np.allclose(uv_exact(0.0, -R), (2.0 * U, 0.0))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig022_streamplot.{ext}")
+plt.close(fig)
 print("saved fig022_streamplot.png / .pdf")

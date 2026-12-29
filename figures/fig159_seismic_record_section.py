@@ -20,6 +20,7 @@ Gaussian noise (s.d. 0.05 of the direct-wave amplitude), sampled at
 50 Hz; n = 30 traces. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, signal
 
@@ -149,11 +150,16 @@ ax.set_xticks(np.arange(0, X_END + 1, 50))
 ax.set_yticks(np.arange(0, T_MAX, 2))
 ax.set_xlabel("Source–receiver offset x (km)")
 ax.set_ylabel(f"Reduced time t − x/{V_REDUCE:.1f} (s)")
-ax.text(1.02, 1.0, f"h = {THICKNESS:.0f} km\nv₁ = {V1:.1f} km s⁻¹\n"
-        f"v₂ = {V2:.1f} km s⁻¹", transform=ax.transAxes, va="top",
-        fontsize=ms.FS_TICK, color=ms.GREY_DARK, linespacing=1.3)
+ax.text(1.02, 1.0,
+        f"h = {THICKNESS:.0f} km\n"
+        rf"$v_{{1}}$ = {V1:.1f} km s$^{{-1}}$" "\n"
+        rf"$v_{{2}}$ = {V2:.1f} km s$^{{-1}}$",
+        transform=ax.transAxes, va="top",
+        fontsize=ms.FS_MATH, color=ms.GREY_DARK, linespacing=1.3)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig159_seismic_record_section.{ext}")
+plt.close(fig)
 print("fig159_seismic_record_section: saved png + pdf")

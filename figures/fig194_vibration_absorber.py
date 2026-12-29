@@ -14,11 +14,14 @@ give the same amplitude at P and at Q (to 1e-6), and that P and Q are
 level within 1% under Den Hartog tuning.
 
 Model: undamped primary (m₁, k₁) forced harmonically; absorber mass
-ratio µ = 0.10, tuning f = ωₐ/ω₁ = 1/(1 + µ), damping ratio
-ζ = c₂/(2m₂ω₁) = √(3µ/(8(1 + µ)³)) (Den Hartog, Mechanical Vibrations,
-1956). No data: every curve is computed from the equations.
+ratio µ = 0.10, tuning f = ωₐ/ω₁ = 1/(1 + µ), Den Hartog optimal
+damping ζ₁ = c₂/(2m₂ω₁) = √(3µ/(8(1 + µ)³)) = 0.168, equivalent to
+absorber modal damping ζₐ = c₂/(2m₂ωₐ) = √(3µ/(8(1 + µ))) = 0.185 (Den
+Hartog, Mechanical Vibrations, 1956). No data: every curve is computed
+from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal
 
@@ -32,7 +35,8 @@ M1, K1 = 1.0, 1.0               # primary mass and stiffness (ω₁ = 1)
 C1 = 0.0                        # the invariant points need an undamped primary
 MU = 0.10                       # absorber mass ratio m₂/m₁
 TUNING = 1 / (1 + MU)           # Den Hartog: f = ωₐ/ω₁
-ZETA_OPT = np.sqrt(3 * MU / (8 * (1 + MU) ** 3))     # c₂/(2 m₂ ω₁)
+ZETA_OPT = np.sqrt(3 * MU / (8 * (1 + MU) ** 3))     # ζ₁ = c₂/(2 m₂ ω₁)
+ZETA_A_OPT = ZETA_OPT / TUNING                       # ζₐ = c₂/(2 m₂ ωₐ)
 ZETA_TEST = [0.03, 0.10, ZETA_OPT, 0.30, 1.00]       # for the invariant points
 R_LIM, AMP_LIM = (0.6, 1.4), (0.2, 40.0)
 W1 = np.sqrt(K1 / M1)
@@ -57,9 +61,12 @@ def response(r, zeta=None):
 
 # ------------------------------------------------------------ SOLVER ---
 r = np.linspace(*R_LIM, 8000)       # even count: r = 1 is not a grid point
-cases = {"Primary alone": response(r),
-         "Undamped absorber": response(r, 0.0),
-         f"Den Hartog absorber (ζ = {ZETA_OPT:.3f})": response(r, ZETA_OPT)}
+cases = {
+    "Primary alone": response(r),
+    "Undamped absorber": response(r, 0.0),
+    rf"Den Hartog ($\zeta_{{a}}$ = {ZETA_A_OPT:.3f}, "
+    rf"$\zeta_{{1}}$ = {ZETA_OPT:.3f})": response(r, ZETA_OPT),
+}
 
 # invariant points: amplitude at ζ = 0 equals that at ζ → ∞ (masses locked)
 r_p, r_q = np.sqrt(np.sort(np.roots(
@@ -79,6 +86,7 @@ assert peaks.size == 2 and np.abs(peaks - eig).max() <= r[1] - r[0]
 assert np.ptp(at_pq, axis=0).max() < 1e-6, np.ptp(at_pq, axis=0)
 assert abs(amp_p - amp_q) < 0.01 * amp_p
 assert abs(amp_p - np.sqrt(1 + 2 / MU)) < 1e-9             # Den Hartog height
+assert abs(ZETA_A_OPT - np.sqrt(3 * MU / (8 * (1 + MU)))) < 1e-12
 peak_opt = np.abs(response(r, ZETA_OPT)).max()
 print(f"fig194: self-check passed (µ = {MU}, f = {TUNING:.4f}, ζ = "
       f"{ZETA_OPT:.4f}; eigenfrequencies {eig[0]:.4f}, {eig[1]:.4f} = "
@@ -113,26 +121,29 @@ ax_a.text(TUNING + 0.045, 0.3, "Antiresonance at the absorber\nfrequency, "
 ax_a.text(0.61, 0.3, f"Mass ratio µ = {MU:.2f}; P and Q\nlevel at "
           f"√(1 + 2/µ) = {amp_p:.2f}", fontsize=ms.FS_TICK, va="center",
           linespacing=1.25)
-ax_a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3,
-            handlelength=2.0, columnspacing=1.6)
+ax_a.legend(loc="lower center", bbox_to_anchor=(0.48, 1.0), ncol=3,
+            fontsize=ms.FS_MATH, handlelength=1.4, columnspacing=0.9)
 ax_a.set_yscale("log")
 ax_a.set_ylim(*AMP_LIM)
 ax_a.set_yticks([1, 10])
 ms.plain_log_ticks(ax_a.yaxis)
-ax_a.set_ylabel("Amplitude ratio |X₁| / (F/k₁)")
+ax_a.set_ylabel(r"Amplitude ratio $|X_{1}| / (F/k_{1})$", fontsize=ms.FS_MATH)
 ax_a.tick_params(labelbottom=False)
 
 ax_b.set_xlim(*R_LIM)
 ax_b.set_ylim(-8, 188)
 ax_b.set_yticks([0, 90, 180])
 ax_b.spines["left"].set_bounds(0, 180)
-ax_b.set_xlabel("Frequency ratio r = ω/ω₁")
-ax_b.set_ylabel("Phase lag of X₁ (°)")
+ax_b.set_xlabel(r"Frequency ratio $r = \omega/\omega_{1}$",
+                fontsize=ms.FS_MATH)
+ax_b.set_ylabel(r"Phase lag of $X_{1}$ (°)", fontsize=ms.FS_MATH)
 
 ms.panel_label(ax_a, "a", dx_pt=-32)
 ms.panel_label(ax_b, "b", dx_pt=-32)
 ms.assert_aligned([ax_a, ax_b], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig194_vibration_absorber.{ext}")
+plt.close(fig)
 print("fig194_vibration_absorber: saved png + pdf")

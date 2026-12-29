@@ -24,11 +24,19 @@ def sigmoid(x, x0, w):
 # ------------------------------------------------------------- DATA ----
 T = np.linspace(30, 800, 900)
 step1, step2 = 5.1, 39.8                              # % mass losses
-mass = (100 - step1 * sigmoid(T, 105, 12) - step2 * sigmoid(T, 355, 18)
-        - 0.002 * T + rng.normal(0, 0.06, T.size))
-heat = (-0.9 * np.exp(-((T - 108) / 22) ** 2)          # endothermic dehydration
-        + 2.6 * np.exp(-((T - 362) / 20) ** 2)         # exothermic decomposition
-        + 0.0006 * T + rng.normal(0, 0.03, T.size))
+mass_clean = (100 - step1 * sigmoid(T, 105, 12) - step2 * sigmoid(T, 355, 18)
+              - 0.002 * T)
+mass = mass_clean + rng.normal(0, 0.06, T.size)
+heat_clean = (-0.9 * np.exp(-((T - 108) / 22) ** 2)   # endothermic dehydration
+              + 2.6 * np.exp(-((T - 362) / 20) ** 2)  # exothermic decomposition
+              + 0.0006 * T)
+heat = heat_clean + rng.normal(0, 0.03, T.size)
+
+# Self-checks: TGA total mass-loss closure & DSC endo/exo peak temperatures
+expected_drop = step1 + step2 + 0.002 * (T[-1] - T[0])
+assert abs((mass_clean[0] - mass_clean[-1]) - expected_drop) < 0.02
+assert abs(T[np.argmin(heat_clean)] - 108.0) < 1.5
+assert abs(T[np.argmax(heat_clean)] - 362.0) < 1.5
 
 C_TGA, C_DSC = "C0", "C1"
 
@@ -65,4 +73,5 @@ ax2.set_ylim(-1.6, 3.4)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig052_tga_dsc.{ext}")
+plt.close(fig)
 print("saved fig052_tga_dsc.png / .pdf")

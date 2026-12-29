@@ -18,6 +18,7 @@ the log scale; diamond, fixed-effect estimate pooled over the age
 strata. All values are simulated summary data.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -157,6 +158,8 @@ ax.text(0.97, -0.066, "← Favours treatment", ha="right", **caption)
 ax.text(1.03, -0.066, "Favours control →", ha="left", **caption)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig108_subgroup_forest.{ext}")
+plt.close(fig)
 print("fig108_subgroup_forest: saved png + pdf")

@@ -20,6 +20,7 @@ I₀ ∝ T³exp(−E_g/kT). No data: every curve is computed from the
 equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import colormaps
 from scipy import constants, optimize, special
@@ -139,8 +140,8 @@ ax_a.fill_between([0, top["v_mp"]], 0, top["i_mp"], color=ms.BLUE,
                   alpha=0.10, lw=0, zorder=0)
 for c, tint in zip(curves, tints):
     ax_a.plot(c["v"], c["i"], color=tint, lw=1.3, zorder=3)
-    ax_a.text(15, c["i_sc"] + 0.12, f"{c['g']:,.0f} W m⁻²", color=tint,
-              fontsize=ms.FS_TICK, va="bottom")
+    ax_a.text(15, c["i_sc"] + 0.12, rf"{c['g']:,.0f} W m$^{{-2}}$", color=tint,
+              fontsize=ms.FS_MATH, va="bottom")
 ax_a.plot(locus_v, [c["i_mp"] for c in locus], color=ms.INK, lw=0.6,
           zorder=5)
 ax_a.plot([c["v_mp"] for c in curves], [c["i_mp"] for c in curves], **MPP)
@@ -202,6 +203,8 @@ ms.panel_label(ax_a, "a", dx_pt=-24)
 ms.panel_label(ax_b, "b", dx_pt=-28)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig189_pv_module_curves.{ext}")
+plt.close(fig)
 print("fig189_pv_module_curves: saved png + pdf")

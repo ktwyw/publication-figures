@@ -16,6 +16,7 @@ means; error bar, 95% confidence interval of the mean difference
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -52,8 +53,8 @@ print(f"fig115: self-check passed (paired t = {test.statistic:.3f} = "
       f"{test.pvalue:.2g} < 0.05)")
 
 # ------------------------------------------------------------ FIGURE --
-fig = ms.figure(120, 62)
-gs = ms.grid(fig, 1, 2, left=14, right=5, top=7, bottom=9, wspace=19,
+fig = ms.figure(120, 64)
+gs = ms.grid(fig, 1, 2, left=14, right=6, top=9, bottom=9, wspace=18.5,
              width_ratios=[1.35, 1])
 ax_a, ax_b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
 
@@ -95,6 +96,8 @@ ms.panel_label(ax_b, "b")
 
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig115_paired_estimation.{ext}")
+plt.close(fig)
 print("fig115_paired_estimation: saved png + pdf")

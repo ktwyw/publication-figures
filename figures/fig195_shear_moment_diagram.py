@@ -18,6 +18,7 @@ pushes up, so dM/dx = V; a clockwise couple raises M. No data: every
 curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Ellipse, Polygon
 from scipy import optimize
@@ -136,8 +137,8 @@ for x_sup, reaction, name in ((X_PIN, r_a, "A"), (X_ROLLER, r_b, "B")):
 ax_s.plot([X_W1, X_W2], [6.5, 6.5], color=LOAD_C, lw=0.9)
 for x_arrow in np.linspace(X_W1, X_W2, 7):
     arrow(ax_s, (x_arrow, 6.5), (x_arrow, 1.6), LOAD_C, lw=0.7)
-ax_s.text((X_W1 + X_W2) / 2, 8.0, f"w = {W:g} kN m⁻¹", color=LOAD_C,
-          ha="center", va="bottom", fontsize=ms.FS_TICK)
+ax_s.text((X_W1 + X_W2) / 2, 8.0, rf"$w$ = {W:g} kN m$^{{-1}}$", color=LOAD_C,
+          ha="center", va="bottom", fontsize=ms.FS_MATH)
 arrow(ax_s, (X_P, 9.0), (X_P, 1.6), LOAD_C, lw=1.1)
 ax_s.text(X_P - 1.8 * MM, 7.0, f"P = {P:g} kN", color=LOAD_C, ha="right",
           va="center", fontsize=ms.FS_TICK)
@@ -145,8 +146,8 @@ angle = np.radians(np.linspace(215, -35, 80))    # clockwise, over the top
 arc_x, arc_y = X_M + 4.2 * MM * np.cos(angle), 4.2 * np.sin(angle)
 ax_s.plot(arc_x[:-3], arc_y[:-3], color=LOAD_C, lw=0.9)
 arrow(ax_s, (arc_x[-8], arc_y[-8]), (arc_x[-1], arc_y[-1]), LOAD_C)
-ax_s.text(X_M, 6.2, f"M₀ = {M0:g} kN m", color=LOAD_C, ha="center",
-          va="bottom", fontsize=ms.FS_TICK)
+ax_s.text(X_M, 6.2, rf"$M_{{0}}$ = {M0:g} kN m", color=LOAD_C, ha="center",
+          va="bottom", fontsize=ms.FS_MATH)
 
 # shear force, with the closing jumps at the two ends
 x_v = np.concatenate([[x_all[0]], x_all, [x_all[-1]]])
@@ -197,6 +198,8 @@ for ax, letter in ((ax_s, "a"), (ax_v, "b"), (ax_m, "c")):
     ms.panel_label(ax, letter, dx_pt=-40, dy_pt=-4)
 ms.assert_aligned([ax_s, ax_v, ax_m], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig195_shear_moment_diagram.{ext}")
+plt.close(fig)
 print("fig195_shear_moment_diagram: saved png + pdf")

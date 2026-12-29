@@ -47,6 +47,9 @@ cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 cbar.set_label("Fraction of true class")
 cbar.outline.set_linewidth(0.8)
 
+assert np.allclose(row_norm.sum(axis=1), 1.0) and 0.8 < accuracy < 1.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig033_confusion_matrix.{ext}")
+plt.close(fig)
 print("saved fig033_confusion_matrix.png / .pdf")

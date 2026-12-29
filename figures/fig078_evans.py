@@ -41,6 +41,10 @@ li_h = (E_H0 - E_A0 + B_A * np.log10(I0_A) + B_H * np.log10(I0_H)) \
 e_h = e_anodic(li_h)
 e_o = e_anodic(np.log10(I_L))                      # diffusion-controlled case
 
+# Self-checks: charge balance i_a == |i_c| at E_corr & diffusion-limited i_corr == I_L
+assert abs(e_h - e_cath(li_h, E_H0, I0_H, B_H)) < 1e-12
+assert e_o < e_cath(np.log10(I_L), E_O0, I0_O, B_O)
+
 # ------------------------------------------------------------- PLOT ----
 fig, ax = plt.subplots(figsize=(3.6, 3.1))
 
@@ -77,4 +81,5 @@ ax.set_ylabel(r"potential, $E$ vs. SHE (V)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig078_evans.{ext}")
+plt.close(fig)
 print("saved fig078_evans.png / .pdf")

@@ -144,15 +144,17 @@ ax.annotate("Intermediate\nwater", MASSES["Intermediate water"],
 ax.annotate("Deep water", DEEP, xytext=(3, -4), textcoords="offset points",
             fontsize=ms.FS_TICK, ha="left", va="top")
 ax.annotate("Mixing line: every mixture\nis denser than both end\n"
-            f"members (up to +{excess:.2f} kg m⁻³)",
-            (s_mix[i_peak], t_mix[i_peak]), xytext=(36.95, 3.4),
-            fontsize=ms.FS_SMALL, color=ms.VERMILLION, ha="right",
+            rf"members (up to +{excess:.2f} kg m$^{{-3}}$)",
+            (s_mix[i_peak], t_mix[i_peak]), xytext=(36.95, 4.2),
+            fontsize=ms.FS_MATH, color=ms.VERMILLION, ha="right",
             va="center", linespacing=1.2,
             arrowprops=dict(arrowstyle="-", color=ms.VERMILLION, lw=0.5,
                             shrinkA=2, shrinkB=2.5, relpos=(0.3, 1.0)))
-ax.text(0.0, 1.03, "Isopycnals: grey, σ₀ (kg m⁻³); black, the "
-        f"σ₀ = {sigma_ends:.2f} of both end members", transform=ax.transAxes,
-        fontsize=ms.FS_SMALL, color=ms.GREY_DARK, va="bottom")
+ax.text(0.0, 1.03,
+        r"Isopycnals: $\sigma_{0}$ (kg m$^{-3}$); black, "
+        rf"end-member $\sigma_{{0}}$ = {sigma_ends:.2f}",
+        transform=ax.transAxes, fontsize=ms.FS_MATH, color=ms.GREY_DARK,
+        va="bottom")
 
 ax.set_xlim(*S_LIM)
 ax.set_ylim(*T_LIM)
@@ -180,6 +182,8 @@ for line in isopycnals:
 
 ms.assert_aligned([ax, ax_cbar])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig157_ts_diagram.{ext}")
+plt.close(fig)
 print("fig157_ts_diagram: saved png + pdf")

@@ -20,6 +20,7 @@ RH) and the three states are illustrative. No data: every curve is
 computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -240,7 +241,7 @@ handles = [
     Line2D([], [], color=ms.INK, lw=1.4, label="Saturation (100% RH)"),
     Line2D([], [], color=ms.GREY, lw=0.6, label="Relative humidity"),
     Line2D([], [], color=ms.GREY_LIGHT, lw=0.8,
-           label="Enthalpy h (kJ kg⁻¹ dry air)"),
+           label=r"Enthalpy $h$ (kJ kg$^{-1}$ dry air)"),
     Line2D([], [], color=ms.BLUE, lw=0.5, ls=(0, (4, 3)),
            label="Wet-bulb temperature"),
     Patch(color=ms.GREEN, alpha=0.22, lw=0,
@@ -248,26 +249,27 @@ handles = [
           f"{100 * COMFORT_RH[0]:.0f}–{COMFORT_RH[1]:.0%} RH"),
     Line2D([], [], color=ms.VERMILLION, lw=1.4, marker="o", ms=3,
            label="Cooling and dehumidifying, then reheat")]
-ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.70),
-          handlelength=2.4, fontsize=ms.FS_TICK)
-COLS = (-9.5, 3.4, 8.2, 14.2, 20.0, 25.5)    # column edges, on the °C axis
-header = ("State", "T (°C)", "RH (%)", "W (g kg⁻¹)", "h (kJ kg⁻¹)",
-          "T wb (°C)")
+ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.68),
+          handlelength=2.4, fontsize=ms.FS_MATH)
+COLS = (-9.5, 3.4, 8.2, 14.8, 21.0, 26.5)    # column edges, on the °C axis
+header = ("State", "T (°C)", "RH (%)", r"W (g kg$^{-1}$)",
+          r"h (kJ kg$^{-1}$)", "T wb (°C)")
 rows = [header] + [(f"{k}  {states[k][0]}", f"{t:.1f}", f"{100 * rh:.0f}",
                     f"{w:.2f}", f"{h:.1f}", f"{t_wb:.1f}")
                    for k, (t, rh, w, h, t_wb) in table.items()]
 for i, cells in enumerate(rows):
     for x, cell in zip(COLS, cells):
-        ax.text(x, 29.6 - 1.0 * i, cell,
+        ax.text(x, 29.6 - 1.05 * i, cell,
                 ha="left" if x == COLS[0] else "right", va="top",
-                fontsize=ms.FS_TICK, fontweight="bold" if i == 0 else None)
-ax.text(COLS[0], 29.6 - 1.0 * 4.4,
+                fontsize=ms.FS_MATH if i == 0 else ms.FS_TICK,
+                fontweight="bold" if i == 0 else None)
+ax.text(COLS[0], 29.6 - 1.05 * 4.4,
         f"Dew point of state 1 (open circle): {t_dew:.1f} °C\n"
-        f"Coil load h₁ − h₂ = {table[1][3] - table[2][3]:.1f} kJ kg⁻¹; "
-        f"reheat h₃ − h₂ = {table[3][3] - table[2][3]:.1f} kJ kg⁻¹\n"
-        f"Moisture removed W₁ − W₂ = {table[1][2] - table[2][2]:.2f} g kg⁻¹; "
-        f"p = {P_ATM} kPa", va="top", fontsize=ms.FS_SMALL,
-        color=ms.GREY_DARK, linespacing=1.35)
+        rf"Coil load $h_{{1}} - h_{{2}}$ = {table[1][3] - table[2][3]:.1f} kJ kg$^{{-1}}$; "
+        rf"reheat $h_{{3}} - h_{{2}}$ = {table[3][3] - table[2][3]:.1f} kJ kg$^{{-1}}$" "\n"
+        rf"Moisture removed $W_{{1}} - W_{{2}}$ = {table[1][2] - table[2][2]:.2f} g kg$^{{-1}}$; "
+        f"p = {P_ATM} kPa", va="top", fontsize=ms.FS_MATH,
+        color=ms.GREY_DARK, linespacing=1.3)
 
 ax.set_xlim(*T_LIM)
 ax.set_ylim(0, W_MAX)
@@ -277,9 +279,11 @@ ax.yaxis.set_label_position("right")
 ax.spines["right"].set_visible(True)
 ax.spines["left"].set_visible(False)
 ax.set_xlabel("Dry-bulb temperature (°C)")
-ax.set_ylabel("Humidity ratio W (g kg⁻¹ dry air)")
+ax.set_ylabel(r"Humidity ratio $W$ (g kg$^{-1}$ dry air)", fontsize=ms.FS_MATH)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig196_psychrometric_chart.{ext}")
+plt.close(fig)
 print("fig196_psychrometric_chart: saved png + pdf")

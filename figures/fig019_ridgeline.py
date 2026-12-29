@@ -49,6 +49,12 @@ ax.set_xlim(grid[0], grid[-1])
 ax.set_ylim(-0.3, 13.4)
 ax.set_xlabel("Daily mean temperature (\u00b0C)")
 
+sample_means = np.array([s.mean() for s in samples])
+assert int(np.argmax(sample_means)) in (6, 7)
+assert int(np.argmin(sample_means)) in (0, 11)
+assert all(abs(np.trapezoid(k, grid) - 1.0) < 0.01 for k in kdes)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig019_ridgeline.{ext}")
+plt.close(fig)
 print("saved fig019_ridgeline.png / .pdf")

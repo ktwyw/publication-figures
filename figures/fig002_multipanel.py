@@ -27,8 +27,10 @@ ax_a, ax_b, ax_c, ax_d = axs.flat
 
 # ---- (a) time courses: mean line + s.e.m. band -------------------------
 t = np.linspace(0, 48, 25)
+means_a = {}
 for label, tau in [("Control", 30), ("Treatment A", 18), ("Treatment B", 11)]:
     mean = 100 * np.exp(-t / tau) * (1 + rng.normal(0, 0.015, t.size))
+    means_a[label] = mean
     sem = 1.2 + 0.03 * mean
     (line,) = ax_a.plot(t, mean, label=label)
     ax_a.fill_between(t, mean - sem, mean + sem,
@@ -78,6 +80,12 @@ ax_d.set_ylabel("Vesicle diameter (\u00b5m)")
 for ax, letter in zip(axs.flat, "abcd"):
     panel_label(ax, letter)
 
+assert means_a["Control"][12] > means_a["Treatment A"][12] > means_a["Treatment B"][12]
+assert np.corrcoef(conc, rate)[0, 1] > 0.7
+assert mut.mean() > wt.mean()
+assert groups[0].mean() < groups[2].mean() < groups[1].mean()
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig002_multipanel.{ext}")
+plt.close(fig)
 print("saved fig002_multipanel.png / .pdf")

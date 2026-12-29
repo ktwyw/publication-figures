@@ -30,11 +30,22 @@ def E(theta, N):
     return N * (N * theta) ** (N - 1) * np.exp(-N * theta) / gamma(N)
 
 
+# Self-check: Erlang RTD normalization, unit mean, and variance sigma^2 = 1/N
+th_quad = np.linspace(0.0, 18.0, 18001)
+for n_chk in N_list:
+    e_q = E(th_quad, n_chk)
+    m0 = float(np.trapezoid(e_q, th_quad))
+    m1 = float(np.trapezoid(th_quad * e_q, th_quad))
+    var = float(np.trapezoid((th_quad - m1) ** 2 * e_q, th_quad))
+    assert abs(m0 - 1.0) < 1e-4
+    assert abs(m1 - 1.0) < 1e-4
+    assert abs(var - 1.0 / n_chk) < 2e-4
+
 # ------------------------------------------------------------- PLOT ----
 fig, ax = plt.subplots(figsize=(3.7, 2.9))
 
-label_pos = {1: (0.10, 1.04, "left"), 2: (0.50, 0.80, "center"),
-             5: (0.80, 1.04, "center"), 10: (0.90, 1.40, "center"),
+label_pos = {1: (0.08, 1.06, "left"), 2: (0.40, 0.81, "center"),
+             5: (0.64, 1.04, "right"), 10: (0.79, 1.38, "right"),
              50: (1.13, 2.72, "left")}
 for i, N in enumerate(N_list):
     color = cmap(0.08 + 0.80 * i / (len(N_list) - 1))
@@ -43,8 +54,8 @@ for i, N in enumerate(N_list):
     ax.text(x, y, f"$N = {N}$", color=color, fontsize=7.5, ha=ha)
 
 ax.axvline(1.0, ls=":", lw=0.8, color="0.5")
-ax.text(1.0, 3.02, r"plug flow, $N \to \infty$", fontsize=7,
-        color="0.45", ha="center")
+ax.text(0.95, 3.00, r"plug flow, $N \to \infty$", fontsize=7,
+        color="0.45", ha="right")
 
 ax.set_xlim(0, 3)
 ax.set_ylim(0, 3.25)
@@ -66,4 +77,5 @@ axins.tick_params(labelsize=6)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig065_rtd_tanks.{ext}")
+plt.close(fig)
 print("saved fig065_rtd_tanks.png / .pdf")

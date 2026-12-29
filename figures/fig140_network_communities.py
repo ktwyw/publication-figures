@@ -20,6 +20,7 @@ no hypothesis test. All data are simulated.
 
 from itertools import permutations
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
 
@@ -111,13 +112,13 @@ print(f"fig140: self-check passed (n = {n}, m = {m:.0f} edges; adjacency "
 
 # ------------------------------------------------------------ FIGURE --
 fig = ms.figure(120, 82)
-ax = ms.axes(fig, 1, 2, 88, 78)          # network; data units are mm
-ax.set_xlim(-44, 44)
+ax = ms.axes(fig, 1, 2, 86, 78)          # network; data units are mm
+ax.set_xlim(-43, 43)
 ax.set_ylim(-39, 39)
 ax.set_aspect("equal")
 ax.axis("off")
-key = ms.axes(fig, 91, 2, 28, 78)        # key column, also in mm
-key.set_xlim(0, 28)
+key = ms.axes(fig, 88.5, 2, 29.5, 78)    # key column, also in mm
+key.set_xlim(0, 29.5)
 key.set_ylim(0, 78)
 key.axis("off")
 
@@ -173,8 +174,8 @@ for hub in hubs:
 key.text(0, 74, "Detected community", fontsize=ms.FS_TICK, fontweight="bold")
 for c in range(K):
     y = 69.5 - 4.2 * c
-    key.scatter(2, y, s=node_area(8), color=COLOURS[c], linewidths=0)
-    key.text(5, y, f"Community {c + 1}, n = {np.sum(community == c)}",
+    key.scatter(1.5, y, s=node_area(8), color=COLOURS[c], linewidths=0)
+    key.text(4.2, y, f"Community {c + 1}, n = {np.sum(community == c)}",
              fontsize=ms.FS_TICK, va="center")
 
 key.text(0, 52, "Node area, degree", fontsize=ms.FS_TICK, fontweight="bold")
@@ -198,7 +199,10 @@ key.text(0, 17.5, f"Modularity Q = {Q:.2f}\n"
          "nodes", fontsize=ms.FS_TICK, color=ms.GREY_DARK, va="top",
          linespacing=1.3)
 
+ms.assert_aligned([ax, key])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig140_network_communities.{ext}")
+plt.close(fig)
 print("fig140_network_communities: saved png + pdf")

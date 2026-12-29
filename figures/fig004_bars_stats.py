@@ -50,13 +50,17 @@ for i, v in enumerate(values):
 ax.set_xticks(xpos, labels)
 ax.set_ylabel("Relative expression (fold change)")
 
-p_a = stats.ttest_ind(data["Control"], data["Drug A"]).pvalue
-p_b = stats.ttest_ind(data["Control"], data["Drug B"]).pvalue
+p_a = stats.ttest_ind(data["Control"], data["Drug A"], equal_var=False).pvalue
+p_b = stats.ttest_ind(data["Control"], data["Drug B"], equal_var=False).pvalue
 top = max(v.max() for v in values)
 bracket(ax, 0, 1, top + 0.12, stars(p_a))
 bracket(ax, 0, 2, top + 0.34, stars(p_b))
 ax.set_ylim(0, top + 0.62)
 
+assert means[0] < means[1] < means[2]
+assert p_b < p_a < 1e-3
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig004_bars_stats.{ext}")
+plt.close(fig)
 print("saved fig004_bars_stats.png / .pdf")

@@ -1,4 +1,4 @@
-"""Build gallery/: 520-px thumbnails and four 5x5 contact sheets."""
+"""Build gallery/: 520-px thumbnails and eight 5x5 contact sheets."""
 import re
 from pathlib import Path
 
@@ -11,7 +11,7 @@ G = R / "gallery"
 
 pat = re.compile(r"^- `(fig(\d+)_[a-z0-9_]+)\.py` \u2014 (.+)$")
 entries = []
-for line in (F / "README.md").read_text().splitlines():
+for line in (F / "README.md").read_text(encoding="utf-8").splitlines():
     m = pat.match(line)
     if m:
         entries.append((int(m.group(2)), m.group(1)))

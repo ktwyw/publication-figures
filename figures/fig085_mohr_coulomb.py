@@ -28,19 +28,24 @@ N_PHI = np.tan(np.pi / 4 + PHI / 2) ** 2
 SIGMA3 = np.array([50.0, 100.0, 200.0])
 SIGMA1 = SIGMA3 * N_PHI + 2 * C * np.sqrt(N_PHI)
 
-fig, ax = plt.subplots(figsize=(5.6, 3.0))
+fig, ax = plt.subplots(figsize=(5.6, 3.2))
 ax.set_aspect("equal")
 
 # envelope
 sig = np.linspace(-C / np.tan(PHI), 800, 50)
 ax.plot(sig, C + sig * np.tan(PHI), color="C3", lw=1.2)
-ax.text(505, 362, r"$\tau_f = c + \sigma\,\tan\phi$", rotation=32,
+ax.text(520, C + 520 * np.tan(PHI) + 14,
+        r"$\tau_f = c + \sigma\,\tan\phi$", rotation=32,
+        rotation_mode="anchor", ha="center", va="bottom",
         fontsize=7.5, color="C3")
 
 # Mohr circles at failure + tangency points
 theta = np.linspace(0, np.pi, 200)
 for s3, s1 in zip(SIGMA3, SIGMA1):
     sc, rad = (s1 + s3) / 2, (s1 - s3) / 2
+    # Self-check: perpendicular distance from (sc, 0) to tau = c + sigma*tan(phi) == rad
+    dist = sc * np.sin(PHI) + C * np.cos(PHI)
+    assert abs(dist - rad) < 1e-12
     ax.plot(sc + rad * np.cos(theta), rad * np.sin(theta), color="C0",
             lw=1.1)
     ax.plot(sc - rad * np.sin(PHI), rad * np.cos(PHI), "o", ms=3.5,
@@ -71,10 +76,11 @@ ax.annotate("cohesion, $c$", xy=(0, C), xytext=(-52, 90), fontsize=6.5,
             arrowprops=dict(arrowstyle="-", lw=0.6, color="C3"))
 
 ax.set_xlim(-60, 800)
-ax.set_ylim(0, 400)
+ax.set_ylim(0, 465)
 ax.set_xlabel(r"normal stress, $\sigma$ (kPa)")
 ax.set_ylabel(r"shear stress, $\tau$ (kPa)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig085_mohr_coulomb.{ext}")
+plt.close(fig)
 print("saved fig085_mohr_coulomb.png / .pdf")

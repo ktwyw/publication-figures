@@ -18,6 +18,7 @@ Gaussian clumps (s.d. 1.5-2.5°). Grid: 72 × 36 cells of 15.9 deg².
 Names are placeholders. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm
 
@@ -187,6 +188,8 @@ cbar.set_label(f"Sources per cell ({cell_deg2:.1f} deg² each; "
                f"n = {catalogue.shape[0]:,})")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig154_sky_map_mollweide.{ext}")
+plt.close(fig)
 print("fig154_sky_map_mollweide: saved png + pdf")

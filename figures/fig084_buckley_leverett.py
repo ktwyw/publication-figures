@@ -54,18 +54,6 @@ ax_a.plot(S_BAR, 1.0, "s", ms=4.5, mfc="white", mec="C1", mew=1.1,
           zorder=5)
 ax_a.plot([S_F, S_F], [0, F_F], ls=":", lw=0.7, color="0.5")
 
-ang = np.degrees(np.arctan(M_F * 0.543))           # axes decade aspect
-ax_a.text(0.325, 0.415, "Welge tangent", rotation=ang,
-          fontsize=6.5, color="C1", ha="center")
-ax_a.annotate(rf"$\bar S_w$ = {S_BAR:.2f} at breakthrough", (S_BAR, 1.0),
-              xytext=(10, -22), textcoords="offset points", fontsize=6.5,
-              color="C1")
-ax_a.annotate(rf"shock: $S_{{wf}}$ = {S_F:.2f}, $f_w$ = {F_F:.2f}",
-              (S_F, F_F), xytext=(10, -4), textcoords="offset points",
-              fontsize=6.5, color="C1")
-ax_a.text(0.79, 0.06, f"$\\mu_o/\\mu_w$ = {MUO:g}", fontsize=6.5,
-          ha="right", color="0.35")
-
 ax_a.set_xlim(0.15, 0.85)
 ax_a.set_ylim(0, 1.05)
 ax_a.set_xlabel(r"water saturation, $S_w$")
@@ -78,9 +66,14 @@ for t_d, color, ls in [(0.15, "0.5", "--"), (0.30, "C0", "-")]:
     x_s = t_d * M_F
     xx = np.concatenate([x_rar[::-1], [x_s, x_s, 1.0]])
     ss = np.concatenate([S[sel][::-1], [S_F, SWC, SWC]])
+    # Self-check: Welge mass conservation int_0^1 (S_w - S_wc) dx_D == t_D
+    vol_injected = float(np.trapezoid(ss - SWC, xx))
+    assert abs(vol_injected - t_d) < 1e-3
     ax_b.plot(xx, ss, color=color, lw=1.2, ls=ls)
     ax_b.text(t_d * M_F, 0.163, f"$t_D$ = {t_d:g}", fontsize=6.5,
               color=color, ha="center")
+
+assert abs((S_BAR - SWC) - 1.0 / M_F) < 1e-12
 
 ax_b.axhline(SWC, ls=":", lw=0.6, color="0.6")
 ax_b.axhline(1 - SOR, ls=":", lw=0.6, color="0.6")
@@ -100,7 +93,28 @@ ax_b.set_ylabel(r"$S_w$")
 js.panel_label(ax_a, "a", x=-0.17)
 js.panel_label(ax_b, "b", x=-0.15)
 
+# Realize layout so Welge tangent label angle matches rendered axes aspect
+fig.canvas.draw()
+bb_a = ax_a.get_position()
+w_in = bb_a.width * fig.get_size_inches()[0]
+h_in = bb_a.height * fig.get_size_inches()[1]
+ang = np.degrees(np.arctan(M_F * (h_in / 1.05) / (w_in / 0.70)))
+ax_a.text(0.335, M_F * (0.335 - SWC) + 0.035, "Welge tangent", rotation=ang,
+          fontsize=6.5, color="C1", ha="center", va="bottom",
+          rotation_mode="anchor")
+ax_a.annotate(rf"breakthrough: $\bar{{S}}_w$ = {S_BAR:.2f}",
+              xy=(S_BAR - 0.008, 1.0), xytext=(0.175, 0.935),
+              fontsize=6.5, color="C1", ha="left", va="center",
+              arrowprops=dict(arrowstyle="-|>", lw=0.65, color="C1"))
+ax_a.annotate(f"shock front:\n$S_{{wf}}$ = {S_F:.2f}, $f_w$ = {F_F:.2f}",
+              xy=(S_F + 0.008, F_F - 0.015), xytext=(0.825, 0.44),
+              fontsize=6.5, color="C1", ha="right", va="center",
+              arrowprops=dict(arrowstyle="-|>", lw=0.65, color="C1"))
+ax_a.text(0.825, 0.06, f"$\\mu_o/\\mu_w$ = {MUO:g}", fontsize=6.5,
+          ha="right", color="0.35")
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig084_buckley_leverett.{ext}")
+plt.close(fig)
 print(f"saved fig084_buckley_leverett.png / .pdf  "
       f"(S_wf = {S_F:.3f}, slope = {M_F:.2f})")

@@ -47,6 +47,13 @@ ax_p.set_xlim(t[0], t[-1])
 ax_p.set_ylabel("Rate (Hz)")
 ax_p.set_xlabel("Time from stimulus onset (s)")
 
+assert sum(s.size for s in spikes) == int(counts.sum())
+centers_p = edges[:-1] + BIN / 2
+evoked_peak = psth[(centers_p >= 0.0) & (centers_p <= 0.5)].max()
+pre_mean = psth[centers_p < 0.0].mean()
+assert evoked_peak > 3.0 * pre_mean
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig037_raster_psth.{ext}")
+plt.close(fig)
 print("saved fig037_raster_psth.png / .pdf")

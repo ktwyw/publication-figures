@@ -42,6 +42,10 @@ axr.set_ylim(-0.45, 0.45)
 axr.set_ylabel(r"$\Delta\log_{10}$")
 axr.set_xlabel("Frequency (Hz)")
 
+assert abs(res.slope - (-1.5)) < 3.0 * res.stderr
+assert abs(resid.mean()) < 1e-12
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig010_loglog_powerlaw.{ext}")
+plt.close(fig)
 print("saved fig010_loglog_powerlaw.png / .pdf")

@@ -26,12 +26,20 @@ fig, (ax_m, ax_p) = plt.subplots(2, 1, figsize=(3.5, 3.4), sharex=True,
 for i, (label, zeta) in enumerate(systems.items()):
     sys = signal.TransferFunction([WN**2], [1, 2 * zeta * WN, WN**2])
     _, mag, phase = signal.bode(sys, w)
+    _, _, phase_wn = signal.bode(sys, [WN])
+    assert abs(phase_wn[0] - (-90.0)) < 1e-10
+    hf_slope = (mag[-1] - mag[-50]) / np.log10(w[-1] / w[-50])
+    assert abs(hf_slope - (-40.0)) < 0.1
     ax_m.semilogx(w, mag, color=f"C{i}", label=label)
     ax_p.semilogx(w, phase, color=f"C{i}")
-    if i == 0:                                       # mark -3 dB bandwidth
-        w3 = w[np.argmax(mag < -3)]
-        ax_m.plot(w3, -3, "o", ms=4, mfc="white", mec=f"C{i}", mew=1.1, zorder=4)
-        ax_m.annotate(f"\u22123 dB at {w3:.0f} rad s$^{{-1}}$", (w3, -3),
+    if i == 0:                                       # mark exact -3 dB bandwidth
+        r = 10.0 ** (3.0 / 10.0)
+        b = 1.0 - 2.0 * zeta**2
+        w3 = WN * np.sqrt(b + np.sqrt(b**2 + r - 1.0))
+        _, mag_w3, _ = signal.bode(sys, [w3])
+        assert abs(mag_w3[0] - (-3.0)) < 1e-10
+        ax_m.plot(w3, -3.0, "o", ms=4, mfc="white", mec=f"C{i}", mew=1.1, zorder=4)
+        ax_m.annotate(f"\u22123 dB at {w3:.0f} rad s$^{{-1}}$", (w3, -3.0),
                       xytext=(8, 8), textcoords="offset points", fontsize=6)
 
 # -40 dB/decade asymptote guide
@@ -53,4 +61,5 @@ ax_p.set_xlim(w[0], w[-1])
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig050_bode_plot.{ext}")
+plt.close(fig)
 print("saved fig050_bode_plot.png / .pdf")

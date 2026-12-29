@@ -51,6 +51,10 @@ fit_text = (rf"$V_{{\max}}$ = {popt[0]:.1f} ± {perr[0]:.1f} µmol min$^{{-1}}$"
 ax.text(0.97, 0.05, fit_text, transform=ax.transAxes, ha="right", va="bottom")
 ax.legend(loc="upper left")
 
+assert np.all(np.abs(popt - np.array([10.2, 3.1])) < 3.0 * perr)
+assert abs(model(popt[1], *popt) - 0.5 * popt[0]) < 1e-12
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig001_curve_fit.{ext}")
+plt.close(fig)
 print("saved fig001_curve_fit.png / .pdf")

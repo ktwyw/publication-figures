@@ -49,6 +49,13 @@ for c in (1583, 1602):
                ha="center", va="bottom", fontsize=5.5, color="0.3")
 ax.indicate_inset_zoom(axins, edgecolor="0.35", lw=0.7)
 
+assert abs(x[np.argmax(y_clean)] - 1002.0) < 1.0
+mask_d = (x >= 1550) & (x <= 1640)
+xd, yd = x[mask_d], y_clean[mask_d]
+loc_max = xd[1:-1][(yd[1:-1] > yd[:-2]) & (yd[1:-1] > yd[2:])]
+assert loc_max.size == 2 and np.allclose(loc_max, [1583.0, 1602.0], atol=1.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig009_spectrum_inset.{ext}")
+plt.close(fig)
 print("saved fig009_spectrum_inset.png / .pdf")

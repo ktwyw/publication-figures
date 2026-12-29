@@ -67,6 +67,14 @@ for tc in (TC_IGN, TC_EXT):
 
 # steady states on the middle line: stable filled, unstable open
 roots = steady_states(TC_MID)
+assert len(roots) == 3
+# Self-checks: van Heerden slope stability criterion & ignition/extinction tangency
+assert dx_dT(roots[0]) < KAPPA and dx_dT(roots[2]) < KAPPA
+assert dx_dT(roots[1]) > KAPPA
+assert abs(dx_dT(T_KNEE_LO) - KAPPA) < 1e-10
+assert abs(dx_dT(T_KNEE_HI) - KAPPA) < 1e-10
+assert abs(x_conv(T_KNEE_LO) - q_rem(T_KNEE_LO, TC_IGN)) < 1e-10
+assert abs(x_conv(T_KNEE_HI) - q_rem(T_KNEE_HI, TC_EXT)) < 1e-10
 for i, Ts in enumerate(roots):
     stable = i != 1
     ax.plot(Ts, x_conv(Ts), "o", ms=5, zorder=6,
@@ -94,10 +102,12 @@ ax.annotate("", xy=(T_dn + 1.5, x_conv(T_dn) + 0.02),
 ax.text(T_KNEE_HI - 4, x_conv(T_KNEE_HI) + 0.015, "extinction",
         fontsize=6.5, color="0.35", ha="right", va="bottom")
 
-ax.text(294, 0.158, r"$Q_{gen}$", fontsize=8, color="C1",
-        ha="right")
-ax.text(338, 0.645, r"$Q_{rem} = \kappa(T - T_c)$",
-        fontsize=7, color="C0", rotation=44, ha="center")
+ax.text(376, 0.885, r"$Q_{\mathrm{gen}}$", fontsize=8, color="C1",
+        ha="center")
+ax.annotate(r"$Q_{\mathrm{rem}} = \kappa(T - T_c)$",
+            xy=(348.0, q_rem(348.0, TC_MID)), xytext=(355.0, 0.34),
+            fontsize=7, color="C0", ha="center", va="center",
+            arrowprops=dict(arrowstyle="-|>", lw=0.7, color="C0"))
 ax.text(0.03, 0.96, "\u25cf stable   \u25cb unstable",
         transform=ax.transAxes, fontsize=6.5, va="top")
 
@@ -108,4 +118,5 @@ ax.set_ylabel(r"dimensionless heat rate")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig079_cstr_multiplicity.{ext}")
+plt.close(fig)
 print("saved fig079_cstr_multiplicity.png / .pdf")

@@ -18,6 +18,7 @@ m/R at half maximum, resolving power R = 1,000. No data: every curve is
 computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -118,27 +119,32 @@ for k in np.flatnonzero(rel >= 1.0):
             fontsize=ms.FS_SMALL)
 
 # the chlorine signature against the full formula, as a small table
-COLS = (nominal[0] + 4.55, nominal[0] + 5.6, nominal[0] + 6.5,
+COLS = (nominal[0] + 4.15, nominal[0] + 5.3, nominal[0] + 6.35,
         nominal[0] + 7.4)
 rule = 100 * np.array([9, 6, 1]) / 9
 table = [("", "M", "M+2", "M+4"),
          ("This formula", *(f"{rel[k]:.1f}" for k in (0, 2, 4))),
-         ("Cl₂ alone", *(f"{v:.1f}" for v in cl2_rel)),
+         (r"Cl$_{2}$ alone", *(f"{v:.1f}" for v in cl2_rel)),
          ("9 : 6 : 1 rule", *(f"{v:.1f}" for v in rule))]
 for row, cells in enumerate(table):
-    y_row = 111 - 7.0 * row
-    for col, (x_col, cell) in enumerate(zip(COLS, cells)):
+    y_row = 112 - 7.8 * row
+    for x_col, cell in zip(COLS, cells):
         ax.text(x_col, y_row, cell, ha="right", va="center",
-                fontsize=ms.FS_SMALL, fontweight="bold" if row == 0 else None,
+                fontsize=ms.FS_MATH,
+                fontweight="bold" if row == 0 else None,
                 color=ms.VERMILLION if row == 0 else ms.INK)
-ax.plot([COLS[0] - 2.6, COLS[-1]], [107.5] * 2, color=ms.INK, lw=0.5)
-ax.text(COLS[-1], 111 - 7.0 * len(table), "Relative abundance (%);\n"
-        "¹³C, ¹⁸O and ¹⁵N raise M+2 and M+4\nabove the chlorine-only values",
-        ha="right", va="top", fontsize=ms.FS_SMALL, color=ms.GREY_DARK,
-        linespacing=1.3)
-ax.text(COLS[-1], 126, "C₁₅H₁₃Cl₂N₃O₂, M⁺•; shaded, profile at "
-        f"R = {RESOLVING_POWER:,.0f}", ha="right", va="top",
-        fontsize=ms.FS_TICK)
+ax.plot([COLS[0] - 2.9, COLS[-1]], [108.1] * 2, color=ms.INK, lw=0.5)
+ax.text(COLS[-1], 112 - 7.8 * len(table) - 1.5,
+        "Relative abundance (%);\n"
+        r"$^{13}$C, $^{18}$O and $^{15}$N raise" "\n"
+        "M+2 and M+4 above the\n"
+        "chlorine-only values",
+        ha="right", va="top", fontsize=ms.FS_MATH, color=ms.GREY_DARK,
+        linespacing=1.20)
+ax.text(COLS[-1], 126,
+        r"C$_{15}$H$_{13}$Cl$_{2}$N$_{3}$O$_{2}$, M$^{+\!\bullet}$; "
+        f"shaded, profile at R = {RESOLVING_POWER:,.0f}",
+        ha="right", va="top", fontsize=ms.FS_MATH)
 
 ax.set_xlim(nominal[0] - 1.0, nominal[0] + 7.5)
 ax.set_ylim(0, 126)
@@ -149,6 +155,8 @@ ax.set_xlabel("m/z")
 ax.set_ylabel("Relative abundance (%)", y=50 / 126)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig174_isotope_pattern.{ext}")
+plt.close(fig)
 print("fig174_isotope_pattern: saved png + pdf")

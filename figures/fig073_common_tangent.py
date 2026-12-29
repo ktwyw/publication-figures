@@ -56,6 +56,13 @@ x1, x2 = x_of_slope(slope, SOLID), x_of_slope(slope, LIQUID)
 mu_a = g(x1, **SOLID) - x1 * slope                 # intercept at x = 0
 mu_b = mu_a + slope                                # intercept at x = 1
 
+# Self-checks: common-tangent equal slopes and equal chemical potentials
+assert abs(gprime(x1, **SOLID) - slope) < 1e-10
+assert abs(gprime(x2, **LIQUID) - slope) < 1e-10
+assert abs((g(x2, **LIQUID) - x2 * slope) - mu_a) < 1e-10
+assert abs((g(x1, **SOLID) + (1.0 - x1) * slope) - mu_b) < 1e-10
+assert abs((g(x2, **LIQUID) + (1.0 - x2) * slope) - mu_b) < 1e-10
+
 # ------------------------------------------------------------- PLOT ----
 fig, ax = plt.subplots(figsize=(3.6, 3.0))
 x = np.linspace(0.004, 0.996, 500)
@@ -66,11 +73,12 @@ ax.plot(x, gs, color="C0", lw=1.3)
 ax.plot(x, gl, color="C1", lw=1.3)
 ax.plot([0, 1], [mu_a, mu_b], color="black", lw=0.9)
 
+y_bot = y_lo - 0.5
 for xt, curve in [(x1, SOLID), (x2, LIQUID)]:
     ax.plot(xt, g(xt, **curve), "o", ms=4, color="black", zorder=5)
-    ax.plot([xt, xt], [y_lo, g(xt, **curve)], ls=":", lw=0.7, color="0.5")
+    ax.plot([xt, xt], [y_bot, g(xt, **curve)], ls=":", lw=0.7, color="0.5")
 for xv, lab in [(x1, r"$x^{\alpha}$"), (x2, r"$x^{L}$")]:
-    ax.text(xv, y_lo - 0.16, lab, ha="center", va="top", fontsize=8)
+    ax.text(xv + 0.02, y_bot + 0.12, lab, ha="left", va="bottom", fontsize=8)
 
 for xi, mu, lab, dx, dy, va in [
         (0, mu_a, r"$\mu_A^{\alpha} = \mu_A^{L}$", 0.015, -0.42, "top"),
@@ -80,10 +88,10 @@ for xi, mu, lab, dx, dy, va in [
     ax.text(xi + dx, mu + dy, lab, fontsize=7, va=va,
             ha="left" if dx > 0 else "right")
 
-ax.text(0.10, g(0.10, **SOLID) + 0.45, r"$G^{\alpha}$ (solid)",
-        color="C0", fontsize=8)
-ax.text(0.86, g(0.86, **LIQUID) + 0.45, r"$G^{L}$ (liquid)",
-        color="C1", fontsize=8, ha="center")
+ax.text(0.55, g(0.55, **SOLID) + 0.52, r"$G^{\alpha}$ (solid)",
+        color="C0", fontsize=8, ha="center")
+ax.text(0.24, g(0.24, **LIQUID) + 0.52, r"$G^{L}$ (liquid)",
+        color="C1", fontsize=8, ha="left")
 xm = (x1 + x2) / 2
 ax.text(xm, mu_a + slope * xm - 0.42, r"$\alpha$ + L", fontsize=8,
         ha="center", va="top", color="0.3")
@@ -96,5 +104,6 @@ ax.set_ylabel(r"molar Gibbs energy, $G$ (kJ mol$^{-1}$)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig073_common_tangent.{ext}")
+plt.close(fig)
 print(f"saved fig073_common_tangent.png / .pdf  "
       f"(x_alpha = {x1:.3f}, x_L = {x2:.3f})")

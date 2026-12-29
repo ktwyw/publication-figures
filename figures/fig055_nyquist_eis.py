@@ -20,10 +20,22 @@ rng = np.random.default_rng(55)
 RS, RCT, CDL, SIGMA = 12.0, 85.0, 2.0e-5, 26.0
 
 
-def z_model(omega):
-    zw = SIGMA * omega**-0.5 * (1 - 1j)                 # Warburg
+def z_model(omega, sigma=SIGMA):
+    zw = sigma * omega**-0.5 * (1 - 1j)                 # Warburg
     z_par = 1.0 / (1j * omega * CDL + 1.0 / (RCT + zw))
     return RS + z_par
+
+
+# Self-checks: high-frequency Ohmic limit, pure-RC apex at w = 1/(Rct*Cdl),
+# and low-frequency Warburg 45-degree unit slope d(-Z'')/dZ' -> 1
+assert abs(z_model(1e12).real - RS) < 1e-4
+w_apex = 1.0 / (RCT * CDL)
+z_rc = z_model(w_apex, sigma=0.0)
+assert abs(z_rc.real - (RS + 0.5 * RCT)) < 1e-10
+assert abs(-z_rc.imag - 0.5 * RCT) < 1e-10
+z_lo = z_model(np.array([1e-6, 2e-6]))
+warburg_slope = (-z_lo[0].imag - (-z_lo[1].imag)) / (z_lo[0].real - z_lo[1].real)
+assert abs(warburg_slope - 1.0) < 1e-3
 
 
 f_meas = np.logspace(-1, 5, 45)                          # Hz
@@ -102,4 +114,5 @@ wire(7.6, 1.1, 9.4, 1.1)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig055_nyquist_eis.{ext}")
+plt.close(fig)
 print("saved fig055_nyquist_eis.png / .pdf")

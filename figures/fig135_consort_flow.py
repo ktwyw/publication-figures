@@ -14,6 +14,7 @@ Statistics: n = 486 people assessed for eligibility; 1:1 allocation;
 counts only, no interval and no test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyBboxPatch
 
@@ -182,6 +183,8 @@ for text, patch in boxes:
     assert fig.bbox.contains(outer.x1, outer.y1)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig135_consort_flow.{ext}")
+plt.close(fig)
 print("fig135_consort_flow: saved png + pdf")

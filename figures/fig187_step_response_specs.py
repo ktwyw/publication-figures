@@ -19,6 +19,7 @@ cases; time in units of 1/ωₙ. No data: every curve is computed from the
 equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, signal
 
@@ -150,8 +151,9 @@ ax.text(t_settle - 0.2, 0.05, f"Settling time\n(±2%) {t_settle:.2f}",
         ha="right", va="bottom", fontsize=ms.FS_SMALL, linespacing=1.2)
 ax.plot([t_textbook, t_textbook], [0, 1 - BAND], color=ms.GREY, lw=0.5,
         ls=(0, (3, 2)), zorder=3)
-ax.text(t_textbook + 0.2, 0.05, f"Estimate\n4/(ζωₙ) = {t_textbook:.0f}",
-        ha="left", va="bottom", fontsize=ms.FS_SMALL, color=ms.GREY_DARK,
+ax.text(t_textbook + 0.2, 0.05,
+        "Estimate\n" rf"$4/(\zeta\omega_{{\mathrm{{n}}}})$ = {t_textbook:.0f}",
+        ha="left", va="bottom", fontsize=ms.FS_MATH, color=ms.GREY_DARK,
         linespacing=1.2)
 ax.text(T_END - 0.2, 0.88, "±2% settling band", ha="right",
         va="top", fontsize=ms.FS_SMALL, color=KEY)
@@ -160,10 +162,13 @@ ax.set_xlim(0, T_END)
 ax.set_ylim(0, 1.65)
 ax.set_xticks(np.arange(0, T_END + 1, 2))
 ax.set_yticks(np.arange(0, 1.61, 0.2))
-ax.set_xlabel("Time t (units of 1/ωₙ)")
+ax.set_xlabel(r"Time $t$ (units of $1/\omega_{\mathrm{n}}$)",
+              fontsize=ms.FS_MATH)
 ax.set_ylabel("Step response y(t)")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig187_step_response_specs.{ext}")
+plt.close(fig)
 print("fig187_step_response_specs: saved png + pdf")

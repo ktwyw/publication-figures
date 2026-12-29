@@ -16,11 +16,13 @@ simulated effect.
 Statistics: 40 units × 16 periods, 20 treated from event time 0; unit
 and period effects, AR(1) noise within unit (ρ = 0.5). Bands in (a),
 ±1 s.e.m. over the 20 units of a group; bars in (b), 95% CI from
-unit-clustered (sandwich) standard errors with a G/(G − 1) correction
-and t(G − 1) quantiles; pre-trend test, clustered Wald statistic
-referred to F(q, G − 1). All data are simulated.
+unit-clustered (sandwich) standard errors with the nested-FE
+G/(G − 1) · (NT − 1)/(NT − k − T) finite-sample adjustment and t(G − 1)
+quantiles; pre-trend test, clustered Wald statistic referred to
+F(q, G − 1). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -67,7 +69,11 @@ def twfe(interactions):
     bread = np.linalg.inv(design.T @ design)
     scores = np.einsum("gt,gtk->gk", residual,
                        design.reshape(n, t, -1))           # one row per unit
-    covariance = n / (n - 1) * bread @ (scores.T @ scores) @ bread
+    # Finite-sample nested-FE cluster degrees-of-freedom adjustment: unit
+    # fixed effects are nested within unit clusters, leaving k + t non-nested
+    # parameters (Cameron & Miller 2015; Stata xtreg, fe vce(cluster)).
+    dof_adj = (n / (n - 1)) * ((n * t - 1) / (n * t - k - t))
+    covariance = dof_adj * bread @ (scores.T @ scores) @ bread
     return beta[:k], covariance[:k, :k]
 
 
@@ -179,6 +185,8 @@ ms.panel_label(ax_a, "a")
 ms.panel_label(ax_b, "b")
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig199_event_study_did.{ext}")
+plt.close(fig)
 print("fig199_event_study_did: saved png + pdf")

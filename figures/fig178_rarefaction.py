@@ -18,6 +18,7 @@ central 95% of 200 random subsamples without replacement; points,
 observed richness. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy.special import gammaln
 
@@ -167,6 +168,8 @@ ms.panel_label(ax_a, "a", dx_pt=-30, dy_pt=8)
 ms.panel_label(ax_b, "b", dx_pt=-26, dy_pt=8)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig178_rarefaction.{ext}")
+plt.close(fig)
 print("fig178_rarefaction: saved png + pdf")

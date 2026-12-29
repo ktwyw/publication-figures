@@ -53,6 +53,10 @@ ax.spines["polar"].set_linewidth(0.8)
 ax.legend(title="Wind speed (m s$^{-1}$)", loc="upper left",
           bbox_to_anchor=(1.08, 1.05), fontsize=6, title_fontsize=6.5)
 
+assert np.isclose(bottom.sum(), 100.0)
+assert abs(float(np.rad2deg(centers[np.argmax(bottom)])) - 225.0) < 30.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig023_wind_rose.{ext}")
+plt.close(fig)
 print("saved fig023_wind_rose.png / .pdf")

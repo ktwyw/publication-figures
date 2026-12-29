@@ -24,6 +24,7 @@ maximum. All data are simulated.
 import functools
 import math
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import FuncFormatter
 from scipy import special
@@ -135,6 +136,9 @@ for row, n in enumerate(SIZES):
 mean = {name: c.mean(axis=1) for name, c in counts.items()}
 slope = {name: np.polyfit(np.log(SIZES), np.log(m), 1)[0]
          for name, m in mean.items()}
+qs_win = (SIZES >= 2 ** 10) & (SIZES <= 2 ** 12)
+local_qs_slope = np.polyfit(
+    np.log(SIZES[qs_win]), np.log(mean["Quicksort"][qs_win]), 1)[0]
 bound = log2_factorial(SIZES)
 
 # ------------------------------------------------------- SELF-CHECK ---
@@ -153,6 +157,7 @@ n_max = int(SIZES[-1])
 quadratic = n_max * (n_max - 1) / 4
 assert abs(mean["Insertion sort"][-1] / quadratic - 1) < 0.05
 assert abs(slope["Insertion sort"] - 2.0) < 0.05, slope
+assert 1.10 < local_qs_slope < 1.20, local_qs_slope
 assert np.abs(mean["Merge sort"] / merge_mean(SIZES) - 1).max() < 0.03
 print(f"fig200: self-check passed ({3 * SIZES.size * REPS} runs sorted; "
       f"at n = {n_max}: insertion {mean['Insertion sort'][-1]:.0f} vs "
@@ -195,18 +200,25 @@ ax_gap.plot(SIZES[[0, -1]], [0, 0], color=ms.INK, lw=0.8, ls=(0, (4, 2)))
 
 
 def slope_triangle(x0, x1, name, lift):
-    """Triangle above a fitted line (as fig064), labelled with its slope."""
+    """Triangle above a curve using the local log-log chord slope on [x0, x1]."""
     theory, colour = ALGORITHMS[name][1:]
+    in_win = (SIZES >= x0 * 0.99) & (SIZES <= x1 * 1.01)
+    if in_win.sum() >= 2:
+        local_slope = np.polyfit(
+            np.log(SIZES[in_win]), np.log(mean[name][in_win]), 1)[0]
+    else:
+        y_th = theory(np.array([x0, x1]))
+        local_slope = np.log(y_th[1] / y_th[0]) / np.log(x1 / x0)
     y0 = lift * theory(np.array([x0]))[0]
-    y1 = y0 * (x1 / x0) ** slope[name]
+    y1 = y0 * (x1 / x0) ** local_slope
     ax.plot([x0, x0, x1, x0], [y0, y1, y1, y0], color=colour, lw=0.6)
     ax.text(np.sqrt(x0 * x1), y1 * 1.25, "1", ha="center", va="bottom",
             fontsize=ms.FS_TICK, color=colour)
-    ax.text(x0 / 1.12, np.sqrt(y0 * y1), f"{slope[name]:.2f}", ha="right",
+    ax.text(x0 / 1.12, np.sqrt(y0 * y1), f"{local_slope:.2f}", ha="right",
             va="center", fontsize=ms.FS_TICK, color=colour)
 
 
-slope_triangle(2 ** 6.5, 2 ** 8.5, "Insertion sort", 2.6)
+slope_triangle(2 ** 6, 2 ** 8, "Insertion sort", 2.8)
 slope_triangle(2 ** 10, 2 ** 12, "Quicksort", 2.0)
 
 # direct labels beyond the last points; formulas in an aligned block
@@ -214,49 +226,55 @@ for name, nudge in (("Insertion sort", 1.0), ("Quicksort", 1.5),
                     ("Merge sort", 1 / 1.5)):
     ax.text(SIZES[-1] * 1.22, mean[name][-1] * nudge, name, va="center",
             color=ALGORITHMS[name][2], fontweight="bold")
-ax.text(2 ** 11.8, 60, "No comparison sort averages\n"
-        "fewer than log₂(n!) (dashed)", ha="right", va="bottom",
-        fontsize=ms.FS_TICK)
+ax.text(2 ** 11.8, 50, "No comparison sort averages\n"
+        r"fewer than $\log_{2}(n!)$ (dashed)", ha="right", va="bottom",
+        fontsize=ms.FS_MATH)
 for i, (label, formula, colour) in enumerate((
         ("Thin lines, expected comparisons", "", ms.INK),
-        ("insertion", "n(n − 1)/4 + n − Hₙ", ms.GREY_DARK),
-        ("quicksort", "2(n + 1)Hₙ − 4n ≈ 1.39 n log₂n", ms.BLUE),
-        ("merge", "recurrence ≈ n log₂n − 1.25n", ms.VERMILLION))):
-    y_row = 0.965 - 0.062 * i
+        ("insertion", r"$n(n - 1)/4 + n - H_{n}$", ms.GREY_DARK),
+        ("quicksort",
+         r"$2(n + 1)H_{n} - 4n \approx 1.39\,n\log_{2}n$", ms.BLUE),
+        ("merge",
+         r"recurrence $\approx n\log_{2}n - 1.25n$", ms.VERMILLION))):
+    y_row = 0.965 - 0.068 * i
     ax.text(0.03, y_row, label, transform=ax.transAxes, va="top",
-            fontsize=ms.FS_TICK, color=colour)
-    ax.text(0.16, y_row, formula, transform=ax.transAxes, va="top",
-            fontsize=ms.FS_TICK, color=colour)
-ax.text(0.03, 0.965 - 0.062 * 4.3,
+            fontsize=ms.FS_TICK if i == 0 else ms.FS_MATH, color=colour)
+    if formula:
+        ax.text(0.18, y_row, formula, transform=ax.transAxes, va="top",
+                fontsize=ms.FS_MATH, color=colour)
+ax.text(0.03, 0.965 - 0.068 * 4.25,
         f"Points, mean of {REPS} permutations;\nwhiskers, min to max",
         transform=ax.transAxes, va="top", fontsize=ms.FS_SMALL,
         color=ms.GREY_DARK, linespacing=1.3)
 
 ax.set_xscale("log", base=2)
 ax.set_yscale("log")
-# Unicode exponents: mathtext superscripts would fall below 5 pt
-SUPER = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 ax.xaxis.set_major_formatter(FuncFormatter(
-    lambda v, _pos: "2" + str(round(np.log2(v))).translate(SUPER)))
+    lambda v, _pos: rf"$2^{{{round(np.log2(v))}}}$"))
 ax.yaxis.set_major_formatter(FuncFormatter(
-    lambda v, _pos: "10" + str(round(np.log10(v))).translate(SUPER)))
+    lambda v, _pos: rf"$10^{{{round(np.log10(v))}}}$"))
+ax.tick_params(axis="y", labelsize=ms.FS_MATH)
 ax.set_xlim(2 ** 3.6, 2 ** 14.6)
 ax.set_ylim(Y_LOW, Y_HIGH)
 ax.set_xticks(SIZES[::2])
 ax.spines["bottom"].set_bounds(SIZES[0], SIZES[-1])
 ax.tick_params(labelbottom=False)
 ax.set_ylabel("Comparisons")
+ax_gap.tick_params(axis="x", labelsize=ms.FS_MATH)
 ax_gap.set_ylim(*GAP_LIM)
 ax_gap.set_yticks(np.arange(0, 6))
 ax_gap.spines["left"].set_bounds(0, 5)
-ax_gap.text(SIZES[-1] * 1.22, 0, "log₂(n!)", va="center",
-            fontsize=ms.FS_TICK)
+ax_gap.text(SIZES[-1] * 1.22, 0, r"$\log_{2}(n!)$", va="center",
+            fontsize=ms.FS_MATH)
 ax_gap.spines["bottom"].set_bounds(SIZES[0], SIZES[-1])
 ax_gap.set_xlabel("Array length n")
-ax_gap.set_ylabel("Comparisons above\nlog₂(n!), per key")
+ax_gap.set_ylabel("Comparisons above\n" r"$\log_{2}(n!)$, per key",
+                  fontsize=ms.FS_MATH)
 
 ms.assert_aligned([ax, ax_gap], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig200_algorithm_scaling.{ext}")
+plt.close(fig)
 print("fig200_algorithm_scaling: saved png + pdf")

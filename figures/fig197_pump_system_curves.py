@@ -19,6 +19,7 @@ pump and the system are placeholders. No data: every curve is computed
 from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -114,8 +115,8 @@ ax.plot(q_locus, H_BEP * (q_locus / Q_BEP) ** 2, color=ms.GREY_DARK, lw=0.7,
 ax.annotate(f"{ETA_MAX:.0%}", xy=(Q_BEP, H_BEP), xytext=(0, 5),
             textcoords="offset points", ha="center", va="bottom",
             fontsize=ms.FS_SMALL, fontweight="bold")
-ax.text(72, 2.2, "Best-efficiency locus, H ∝ Q²", fontsize=ms.FS_TICK,
-        color=ms.GREY_DARK, va="center")
+ax.text(72, 2.2, r"Best-efficiency locus, $H \propto Q^{2}$",
+        fontsize=ms.FS_MATH, color=ms.GREY_DARK, va="center")
 ax.text(Q_BEP * 0.4, H_SHUTOFF * 1.075, "Iso-efficiency lines (constant Q/N)",
         fontsize=ms.FS_TICK, color=ms.GREY_DARK, va="bottom")
 
@@ -140,7 +141,7 @@ ax.text(5, H_STATIC - 1.6, "System curve\n"
         fontsize=ms.FS_TICK, va="top", linespacing=1.3)
 ax.text(258, 57.5, f"Operating point, {RPM_DESIGN:,.0f} rpm", va="top",
         fontsize=ms.FS_TICK, fontweight="bold")
-rows = [("Flow Q", f"{q_op[-1]:.0f} m³ h⁻¹", ms.INK),
+rows = [("Flow Q", rf"{q_op[-1]:.0f} m$^{{3}}$ h$^{{-1}}$", ms.INK),
         ("Head H", f"{h_op[-1]:.1f} m", ms.INK),
         ("Efficiency η", f"{eta_op[-1]:.1%}", ms.INK),
         ("Shaft power P", f"{power_op[-1]:.1f} kW", ms.INK),
@@ -148,7 +149,8 @@ rows = [("Flow Q", f"{q_op[-1]:.0f} m³ h⁻¹", ms.INK),
          ms.GREY_DARK)]
 for i, (name, value, colour) in enumerate(rows):
     for x, cell, align in ((258, name, "left"), (386, value, "right")):
-        ax.text(x, 54.1 - 3.3 * i, cell, fontsize=ms.FS_TICK, va="top",
+        fsize = ms.FS_MATH if ("$" in cell) else ms.FS_TICK
+        ax.text(x, 54.1 - 3.4 * i, cell, fontsize=fsize, va="top",
                 ha=align, color=colour)
 
 ax.set_xlim(0, 390)
@@ -172,11 +174,13 @@ ax_p.text(5, 39.5, "Filled, operating point; open, best-efficiency point",
           fontsize=ms.FS_SMALL, va="top", color=ms.GREY_DARK)
 ax_p.set_ylim(10, 40)
 ax_p.set_yticks([10, 20, 30, 40])
-ax_p.set_xlabel("Flow rate Q (m³ h⁻¹)")
+ax_p.set_xlabel(r"Flow rate $Q$ (m$^{3}$ h$^{-1}$)", fontsize=ms.FS_MATH)
 ax_p.set_ylabel("Shaft power\nP (kW)")
 
 ms.assert_aligned([ax, ax_p], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig197_pump_system_curves.{ext}")
+plt.close(fig)
 print("fig197_pump_system_curves: saved png + pdf")

@@ -19,6 +19,7 @@ Parameters are in the GOVERNING MODEL block (generic adult values, not
 a fit to data). No data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import integrate
@@ -168,9 +169,10 @@ ax_a.text(base["esv"] + 3, 36, "Isovolumic\nrelaxation", va="center",
 ax_a.text(pocket, 11, "Filling", ha="center", va="bottom", color=LOOP,
           fontsize=ms.FS_TICK)
 ax_a.text(2, 163, "ESPVR (dashed)\n"
-          f"slope {slope_fit:.2f} mmHg mL⁻¹", va="top", fontsize=ms.FS_TICK,
-          linespacing=1.3)
-ax_a.text(v0_fit - 2, 5, "V₀", ha="right", va="center", fontsize=ms.FS_TICK)
+          rf"slope {slope_fit:.2f} mmHg mL$^{{-1}}$", va="top",
+          fontsize=ms.FS_MATH, linespacing=1.25)
+ax_a.text(v0_fit - 2, 5, r"$V_{0}$", ha="right", va="center",
+          fontsize=ms.FS_MATH)
 ax_a.text(138, passive(136), "EDPVR", va="center", fontsize=ms.FS_TICK)
 ax_a.text(158, 163, f"SV = {stroke_volume:.0f} mL, "
           f"EF = {100 * ejection_fraction:.0f}%\nStroke work (shaded) = "
@@ -229,6 +231,8 @@ ms.assert_aligned([ax_a, ax_v], edges=("bottom",))
 ms.assert_aligned([ax_a, ax_p], edges=("top",))
 ms.assert_aligned([ax_p, ax_v], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig185_pv_loop.{ext}")
+plt.close(fig)
 print("fig185_pv_loop: saved png + pdf")

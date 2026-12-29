@@ -16,6 +16,7 @@ across seeds (band or error bar); d, mean over seeds, no interval; no
 hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -177,6 +178,8 @@ ms.assert_aligned([ax_c, ax_d])
 ms.assert_aligned([ax_a, ax_c], edges=("left", "right"))
 ms.assert_aligned([ax_b, ax_d], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig116_model_benchmark.{ext}")
+plt.close(fig)
 print("fig116_model_benchmark: saved png + pdf")

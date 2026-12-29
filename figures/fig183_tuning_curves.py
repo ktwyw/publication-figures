@@ -18,6 +18,7 @@ trials per orientation (c, n = 120, drawn unwrapped to within ±90° of the
 stimulus); least-squares fits. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -147,7 +148,7 @@ ax_a.set_yticks(np.arange(0, 36, 10))
 ax_a.spines["bottom"].set_bounds(0, 180)
 ax_a.spines["left"].set_bounds(0, 35)
 ax_a.set_xlabel("Orientation (°)")
-ax_a.set_ylabel("Response (spikes s⁻¹)")
+ax_a.set_ylabel(r"Response (spikes s$^{-1}$)", fontsize=ms.FS_MATH)
 
 # b, population map: one row per neuron, sorted by fitted preference
 step = ORI[1] - ORI[0]
@@ -196,6 +197,8 @@ for ax, letter, dx in ((ax_a, "a", -26), (ax_b, "b", -24), (ax_c, "c", -28)):
     ms.panel_label(ax, letter, dx_pt=dx, dy_pt=8)
 ms.assert_aligned([ax_a, ax_b, ax_cbar, ax_c])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig183_tuning_curves.{ext}")
+plt.close(fig)
 print("fig183_tuning_curves: saved png + pdf")

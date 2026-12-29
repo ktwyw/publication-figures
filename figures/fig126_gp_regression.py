@@ -17,6 +17,7 @@ known); line, posterior mean; band, pointwise 95% credible interval of
 the latent function (mean ± 1.96 s.d.); no test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import linalg, optimize
 
@@ -155,6 +156,8 @@ ms.panel_label(ax_a, "a", dx_pt=-26)
 ms.panel_label(ax_b, "b", dx_pt=-30)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig126_gp_regression.{ext}")
+plt.close(fig)
 print("fig126_gp_regression: saved png + pdf")

@@ -18,6 +18,7 @@ Contours enclose 39.3% and 86.5% of the mass (1σ and 2σ of a
 two-dimensional Gaussian). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -181,6 +182,8 @@ for column in axs.T:
     ms.assert_aligned([ax for ax in column if ax is not None],
                       edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig146_corner_posterior.{ext}")
+plt.close(fig)
 print("fig146_corner_posterior: saved png + pdf")

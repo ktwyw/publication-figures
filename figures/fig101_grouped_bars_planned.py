@@ -14,6 +14,7 @@ bars, s.d.; two-sided Welch's t-test, Holm-adjusted for three planned
 comparisons. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 from scipy import stats
@@ -113,6 +114,8 @@ ax.text(1.04, 0.58, "n = 6 biological\nreplicates per group\n"
         color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig101_grouped_bars_planned.{ext}")
+plt.close(fig)
 print("fig101_grouped_bars_planned: saved png + pdf")

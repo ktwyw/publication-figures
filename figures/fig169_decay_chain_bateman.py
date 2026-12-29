@@ -15,6 +15,7 @@ the rest zero; half-lives 10 d (A), 2 d (B), 0.25 d (C), D stable;
 No data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate
 
@@ -134,11 +135,13 @@ ax.set_xlim(T_MIN, T_MAX)
 ax.set_ylim(N_FLOOR, 3.0)
 ms.plain_log_ticks(ax.xaxis)
 ax.set_yticks(10.0 ** np.arange(-6, 1))
-ax.tick_params(labelsize=ms.FS_MATH)          # mathtext exponents ≥ 5 pt
+ax.tick_params(axis="y", labelsize=ms.FS_MATH)  # mathtext exponents ≥ 5 pt
 ax.set_xlabel("Time t (days)")
-ax.set_ylabel("Number of nuclei N/N₀")
+ax.set_ylabel(r"Number of nuclei $N/N_{0}$", fontsize=ms.FS_MATH)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig169_decay_chain_bateman.{ext}")
+plt.close(fig)
 print("fig169_decay_chain_bateman: saved png + pdf")

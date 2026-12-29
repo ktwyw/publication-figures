@@ -16,6 +16,7 @@ trajectories by solve_ivp (RK45, rtol 1e-10). Arrows show direction
 only (unit length on the page). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate, optimize, signal
 
@@ -176,6 +177,8 @@ ms.panel_label(ax_a, "a", dx_pt=-30, dy_pt=8)
 ms.panel_label(ax_b, "b", dx_pt=-26, dy_pt=8)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig147_phase_portrait_fhn.{ext}")
+plt.close(fig)
 print("fig147_phase_portrait_fhn: saved png + pdf")

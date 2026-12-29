@@ -18,6 +18,7 @@ CV 8%; global fit to log v (scipy curve_fit); 95% CI = estimate ±
 t₀.₉₇₅,₅₁ × s.e.; error bars, mean ± s.d. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, stats
 
@@ -104,31 +105,34 @@ for i, k in zip(INHIBITOR, km_app):
     label = "[I] = 0" if i == 0 else f"{i:g} µM"
     ax_a.text(S_MAX + 9, rate(S_MAX + 4, i, **fit), label, color=colour,
               va="center", fontsize=ms.FS_TICK)
-    ax_a.text(k + 2.5, 2.0, "Kₘ" if i == 0 else "Kₘ,app", color=colour,
-              va="bottom", fontsize=ms.FS_SMALL)
+    ax_a.text(k + 2.5, 2.0,
+              r"$K_{\mathrm{m}}$" if i == 0 else r"$K_{\mathrm{m,app}}$",
+              color=colour, va="bottom", fontsize=ms.FS_MATH)
 ax_a.plot([0, km_app[-1]], [fit["vmax"] / 2] * 2, color=ms.GREY, lw=0.6,
           ls=(0, (2, 1.5)), zorder=1)
-ax_a.plot([0, 203], [fit["vmax"]] * 2, color=ms.GREY, lw=0.6,
+ax_a.plot([0, 220], [fit["vmax"]] * 2, color=ms.GREY, lw=0.6,
           ls=(0, (2, 1.5)), zorder=1)
-ax_a.text(203, fit["vmax"] + 1.5, "Vₘₐₓ", ha="right", va="bottom",
-          fontsize=ms.FS_TICK, color=ms.GREY_DARK)
-ax_a.text(km_app[-1] + 4, fit["vmax"] / 2 - 1.0, "Vₘₐₓ/2", va="top",
-          fontsize=ms.FS_TICK, color=ms.GREY_DARK)
-rows = ["Global fit, estimate (95% CI)"] + [
+ax_a.text(220, fit["vmax"] + 1.5, r"$V_{\mathrm{max}}$", ha="right",
+          va="bottom", fontsize=ms.FS_MATH, color=ms.GREY_DARK)
+ax_a.text(km_app[-1] + 4, fit["vmax"] / 2 - 1.0, r"$V_{\mathrm{max}}/2$",
+          va="top", fontsize=ms.FS_MATH, color=ms.GREY_DARK)
+rows = ["Global fit (95% CI)"] + [
     f"{symbol} = {fit[name]:.{d}f} ({ci[name][0]:.{d}f}–{ci[name][1]:.{d}f})"
     f" {unit}" for name, symbol, unit, d in (
-        ("vmax", "Vₘₐₓ", "µM min⁻¹", 0), ("km", "Kₘ", "µM", 1),
-        ("ki", "Kᵢ", "µM", 1))]
-ax_a.text(203, 12, "\n".join(rows), ha="right", va="bottom",
-          fontsize=ms.FS_SMALL, linespacing=1.35)
-ax_a.set_xlim(0, 205)
+        ("vmax", r"$V_{\mathrm{max}}$", r"µM min$^{-1}$", 0),
+        ("km", r"$K_{\mathrm{m}}$", "µM", 1),
+        ("ki", r"$K_{\mathrm{i}}$", "µM", 1))]
+ax_a.text(220, 12, "\n".join(rows), ha="right", va="bottom",
+          fontsize=ms.FS_MATH, linespacing=1.25)
+ax_a.set_xlim(0, 222)
 ax_a.set_ylim(0, 112)
 ax_a.set_xticks(np.arange(0, S_MAX + 1, 40))
 ax_a.spines["bottom"].set_bounds(0, S_MAX)
 ax_a.set_yticks(np.arange(0, 101, 25))
 ax_a.spines["left"].set_bounds(0, 100)
-ax_a.set_xlabel("Substrate concentration [S] (µM)", x=S_MAX / 2 / 205)
-ax_a.set_ylabel("Initial rate v (µM min⁻¹)", y=50 / 112)
+ax_a.set_xlabel("Substrate concentration [S] (µM)", x=S_MAX / 2 / 222)
+ax_a.set_ylabel(r"Initial rate $v$ (µM min$^{-1}$)", y=50 / 112,
+                fontsize=ms.FS_MATH)
 
 # b, the same fit and data as reciprocals; lines extend to −1/Km,app
 X_LIM = (-0.065, 0.215)
@@ -149,19 +153,22 @@ ax_b.plot(0, 1 / fit["vmax"], "o", ms=3.4, mfc="white", mec=ms.INK,
 # key for the open circle, in the empty corner above the lines
 ax_b.plot(0.014, 0.965 * y_top, "o", ms=3.4, mfc="white", mec=ms.INK,
           mew=0.7)
-ax_b.text(0.025, 0.99 * y_top, "common intercept,\n1/v = 1/Vₘₐₓ",
-          fontsize=ms.FS_SMALL, va="top", linespacing=1.3)
+ax_b.text(0.025, 0.99 * y_top,
+          "common\nintercept,\n" r"$1/v = 1/V_{\mathrm{max}}$",
+          fontsize=ms.FS_MATH, va="top", linespacing=1.2)
 ax_b.set_xlim(*X_LIM)
 ax_b.set_ylim(0, y_top)
 ax_b.set_yticks(np.arange(0, y_top, 0.05))
 ax_b.set_xticks([0, 0.1, 0.2])
-ax_b.set_xlabel("1/[S] (µM⁻¹)")
-ax_b.set_ylabel("1/v (min µM⁻¹)")
+ax_b.set_xlabel(r"1/[S] (µM$^{-1}$)", fontsize=ms.FS_MATH)
+ax_b.set_ylabel(r"$1/v$ (min µM$^{-1}$)", fontsize=ms.FS_MATH)
 
 ms.panel_label(ax_a, "a", dx_pt=-30)
 ms.panel_label(ax_b, "b", dx_pt=-30)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig173_enzyme_inhibition.{ext}")
+plt.close(fig)
 print("fig173_enzyme_inhibition: saved png + pdf")

@@ -20,6 +20,7 @@ Data: 7 categories observed at 121 weekly time steps, weeks 0-120
 (arbitrary units); no smoothing, no hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 
@@ -145,6 +146,8 @@ ax.text(x_bar + 1.4, 0, f"{BAR:.0f} units", fontsize=ms.FS_TICK, va="center")
 print(f"fig143: {inside} of {n} labels fit inside their layers")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig143_streamgraph.{ext}")
+plt.close(fig)
 print("fig143_streamgraph: saved png + pdf")

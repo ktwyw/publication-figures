@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply():
     """House style sheet plus the boxed, serif, inward-tick journal look."""
+    plt.rcdefaults()
     plt.style.use(str(HERE / "publication.mplstyle"))
     plt.rcParams.update({
         "font.family": "serif",
@@ -38,9 +39,17 @@ def slope_triangle(ax, x0, y0, dx, slope, color, rise, run):
     x1, y1 = x0 * 10**dx, y0 * 10 ** (dx * slope)
     ax.plot([x0, x1, x1, x0], [y0, y0, y1, y0], color=color, lw=1.1,
             zorder=5, clip_on=False)
-    ax.text(np.sqrt(x0 * x1), y0 * 0.82, run, ha="center", va="top",
+    if slope >= 0:
+        y_run, va_run = y0 * 0.82, "top"
+    else:
+        y_run, va_run = y0 / 0.84, "bottom"
+    if dx >= 0:
+        x_rise, ha_rise = x1 * 1.3, "left"
+    else:
+        x_rise, ha_rise = x1 / 1.3, "right"
+    ax.text(np.sqrt(x0 * x1), y_run, run, ha="center", va=va_run,
             fontsize=9, color=color)
-    ax.text(x1 * 1.3, np.sqrt(y0 * y1), rise, ha="left", va="center",
+    ax.text(x_rise, np.sqrt(y0 * y1), rise, ha=ha_rise, va="center",
             fontsize=9, color=color)
 
 

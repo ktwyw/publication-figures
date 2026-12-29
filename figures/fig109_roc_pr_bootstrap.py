@@ -12,6 +12,7 @@ Statistics: held-out test set, n = 2,000 (400 positive); dashed lines,
 chance (the diagonal; the prevalence). All scores are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -116,6 +117,8 @@ ms.panel_label(ax_pr, "b")
 
 ms.assert_aligned([ax_roc, ax_pr])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig109_roc_pr_bootstrap.{ext}")
+plt.close(fig)
 print("fig109_roc_pr_bootstrap: saved png + pdf")

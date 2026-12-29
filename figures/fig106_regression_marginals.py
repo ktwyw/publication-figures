@@ -13,6 +13,7 @@ confidence interval for the mean response; Pearson r with two-sided
 P value. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -90,6 +91,8 @@ ax_right.set_axis_off()
 ms.assert_aligned([ax, ax_top], edges=("left", "right"))
 ms.assert_aligned([ax, ax_right])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig106_regression_marginals.{ext}")
+plt.close(fig)
 print("fig106_regression_marginals: saved png + pdf")

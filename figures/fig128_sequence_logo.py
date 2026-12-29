@@ -15,6 +15,7 @@ information content R = 2 - H - e(n) bits with e(n) = 3 / (2 ln 2 n);
 letter height, frequency x R; no test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.patches import PathPatch
@@ -112,6 +113,8 @@ print(f"fig128: self-check passed (stacks = 2 - H - e(n), e(n) = "
       f"planted motif at all {CONSERVED.sum()} conserved positions)")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig128_sequence_logo.{ext}")
+plt.close(fig)
 print("fig128_sequence_logo: saved png + pdf")

@@ -145,7 +145,11 @@ for k in range(N_GENES):
         ax_heat.transData.transform((0, N_GENES - 1 - k)))[1]
     assert abs(y_leaf - y_cell) * 92 < 0.05, (k, y_leaf, y_cell)
 
+ms.assert_aligned([ax_rowd, ax_heat])
+ms.assert_aligned([ax_heat, ax_bar, ax_cold], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig104_clustermap_annotated.{ext}")
+plt.close(fig)
 print("fig104_clustermap_annotated: saved png + pdf")

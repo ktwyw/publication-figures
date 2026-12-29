@@ -72,6 +72,10 @@ ax.legend(handles=[Line2D([], [], ls="", marker="o", color=f"C{r}",
                    for r in range(N_REP)],
           loc="lower right", fontsize=6)
 
+assert t_res.df == N_REP - 1 == 2
+assert rep_means[1].mean() > rep_means[0].mean()
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig047_superplot.{ext}")
+plt.close(fig)
 print("saved fig047_superplot.png / .pdf")

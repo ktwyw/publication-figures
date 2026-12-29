@@ -69,6 +69,10 @@ for ax, letter in zip((ax_l, ax_a), "ab"):
     ax.text(-0.18, 1.02, letter, transform=ax.transAxes, fontsize=10,
             fontweight="bold", va="bottom", ha="right")
 
+assert models["Proposed"][1].mean(0)[-1] < models["Baseline"][1].mean(0)[-1]
+assert models["Proposed"][2].mean(0).max() > models["Baseline"][2].mean(0).max()
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig034_training_curves.{ext}")
+plt.close(fig)
 print("saved fig034_training_curves.png / .pdf")

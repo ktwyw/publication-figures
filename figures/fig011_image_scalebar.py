@@ -46,6 +46,9 @@ cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
 cbar.set_label("Photon counts")
 cbar.outline.set_linewidth(0.8)
 
+assert bar_px == 100.0 and 0.0 < vmax <= img.max() and img.shape == (512, 512)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig011_image_scalebar.{ext}")
+plt.close(fig)
 print("saved fig011_image_scalebar.png / .pdf")

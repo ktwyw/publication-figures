@@ -18,6 +18,7 @@ Statistics: 6,000 genes; two-sided z-test per gene; thresholds
 All data are simulated and the gene names are placeholders.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -125,6 +126,8 @@ ax.text(0, 1.03, f"{N_GENES:,} genes", transform=header, color=ms.GREY_DARK,
         ha="center", va="bottom", fontsize=ms.FS_TICK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig103_volcano_bh.{ext}")
+plt.close(fig)
 print("fig103_volcano_bh: saved png + pdf")

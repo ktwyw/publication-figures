@@ -14,6 +14,7 @@ model, a single evaluation; no interval and no test. All data are
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -118,6 +119,8 @@ ax.text(0.97, 0.275, f"Grey, dominated\n(n = {N - front.size} of {N})",
         fontsize=ms.FS_TICK, color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig123_pareto_front.{ext}")
+plt.close(fig)
 print("fig123_pareto_front: saved png + pdf")

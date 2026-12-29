@@ -17,6 +17,7 @@ factor K and derived gusts of 50 and 25 ft s⁻¹ at V_C and V_D. No
 data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize
 
@@ -138,15 +139,17 @@ ax.text(V_LIM[1] + 1, N_MAX, f"+{N_MAX:g}", va="center", **small)
 ax.text(V_LIM[1] + 1, 1, "1 g", va="center", **small)
 ax.text(84, 0.42, "Manoeuvre\nenvelope", ha="center", va="center",
         fontsize=ms.FS_TICK, color=ms.BLUE, fontweight="bold")
-ax.text(84.5, -2.3, "Gust envelope", ha="center", va="center",
+ax.text(85.5, -2.3, "Gust envelope", ha="center", va="center",
         fontsize=ms.FS_TICK, color=GUST_COLOUR, fontweight="bold")
-ax.text(2, -2.35, f"Dashed: discrete gusts of {GUST['C']:.1f} m s⁻¹\n"
-        f"at cruise and {GUST['D']:.1f} m s⁻¹ at dive speed", ha="left",
-        va="center", fontsize=ms.FS_SMALL, color=GUST_COLOUR)
-ax.annotate(f"1 g stall, {v_s:.1f} m s⁻¹", xy=(v_s, 1), xytext=(3, 2.75),
-            va="center", **small,
+ax.text(2, -2.35,
+        rf"Dashed: gusts {GUST['C']:.1f} m s$^{{-1}}$ at cruise," "\n"
+        rf"{GUST['D']:.1f} m s$^{{-1}}$ at dive speed",
+        ha="left", va="center", fontsize=ms.FS_MATH, color=GUST_COLOUR)
+ax.annotate("1 g stall,\n" rf"{v_s:.1f} m s$^{{-1}}$", xy=(v_s, 1),
+            xytext=(1.5, 2.65), va="center", linespacing=1.2,
+            **{**small, "fontsize": ms.FS_MATH},
             arrowprops=dict(arrowstyle="-", color=ms.GREY_DARK, lw=0.5,
-                            shrinkA=1, shrinkB=3, relpos=(0.5, 0.0)))
+                            shrinkA=1, shrinkB=3, relpos=(0.65, 0.0)))
 
 ax.set_xlim(*V_LIM)
 ax.set_ylim(*N_LIM)
@@ -154,10 +157,12 @@ ax.set_xticks(np.arange(0, 101, 20))
 ax.set_yticks(np.arange(-2, 4.1, 1))
 ax.spines["left"].set_bounds(-2, 4)
 ax.spines["bottom"].set_bounds(0, 100)
-ax.set_xlabel("Equivalent airspeed V (m s⁻¹)")
+ax.set_xlabel(r"Equivalent airspeed $V$ (m s$^{-1}$)", fontsize=ms.FS_MATH)
 ax.set_ylabel("Load factor n")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig191_vn_diagram.{ext}")
+plt.close(fig)
 print("fig191_vn_diagram: saved png + pdf")

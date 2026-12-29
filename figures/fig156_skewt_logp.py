@@ -22,6 +22,7 @@ lapse rates plus autocorrelated noise (s.d. 0.3 K in T, 1.2 K in dew
 point). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import NullLocator
 from scipy import integrate, optimize
@@ -156,7 +157,7 @@ print(f"fig156: self-check passed (theta constant to {worst_theta:.1e}; LCL "
 
 # ------------------------------------------------------------ FIGURE --
 fig = ms.figure(120, 112)
-ax = ms.axes(fig, 14, 11, 80, 96)
+ax = ms.axes(fig, 14, 11, 74.5, 96)
 X_LIM = (-38.0, 42.0)                      # °C along the bottom isobar
 C_ISO, C_DRY, C_MOIST, C_MIX = ms.GREY, ms.ORANGE, ms.SKY, ms.GREEN
 
@@ -235,19 +236,20 @@ for p_level, name in ((p_lcl, "LCL"), (p_up[i_lfc], "LFC"),
             lw=0.6, clip_on=False)
     ax.text(1.03, p_level, f"{name} {p_level:.0f} hPa", transform=right,
             va="center", fontsize=ms.FS_TICK)
-key = [("Temperature", ms.VERMILLION, "bold"), ("Dew point", ms.BLUE, "bold"),
+key = [("Temperature", ms.VERMILLION, "bold"),
+       ("Dew point", ms.BLUE, "bold"),
        ("Lifted parcel (dashed)", ms.INK, "normal"),
-       (f"CAPE {cape:.0f} J kg⁻¹", ms.VERMILLION, "normal"),
+       (rf"CAPE {cape:.0f} J kg$^{{-1}}$", ms.VERMILLION, "normal"),
        ("", ms.INK, "normal"),
        ("Isotherms (°C)", C_ISO, "normal"),
        ("Dry adiabats, θ (K)", C_DRY, "normal"),
        ("Pseudo-adiabats,", C_MOIST, "normal"),
        ("  θw (°C)", C_MOIST, "normal"),
        ("Saturation mixing", C_MIX, "normal"),
-       ("  ratio (g kg⁻¹)", C_MIX, "normal")]
+       (r"  ratio (g kg$^{-1}$)", C_MIX, "normal")]
 for row, (text, colour, weight) in enumerate(key):
-    ax.text(1.03, 0.60 - 0.034 * row, text, transform=ax.transAxes,
-            color=colour, fontweight=weight, fontsize=ms.FS_TICK, va="center")
+    ax.text(1.025, 0.61 - 0.038 * row, text, transform=ax.transAxes,
+            color=colour, fontweight=weight, fontsize=ms.FS_MATH, va="center")
 
 # cut every background line where a label sits, so no stroke crosses type
 fig.canvas.draw()
@@ -261,6 +263,8 @@ for line in background:
     line.set_xdata(np.where(hidden, np.nan, xy[:, 0]))
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig156_skewt_logp.{ext}")
+plt.close(fig)
 print("fig156_skewt_logp: saved png + pdf")

@@ -63,6 +63,11 @@ handles = [Line2D([], [], ls="", marker="o", color="0.6", alpha=0.7,
 ax.legend(handles=handles, loc="upper left", fontsize=6, title="Population",
           title_fontsize=6.5, labelspacing=1.4, borderpad=1.0)
 
+expected_ms = [np.sqrt(SIZE_MIN + SIZE_SCALE * p / pop.max()) for p in pop_levels]
+assert np.allclose([h.get_markersize() for h in handles], expected_ms)
+assert np.corrcoef(np.log10(gdp), life)[0, 1] > 0.7
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig046_bubble_chart.{ext}")
+plt.close(fig)
 print("saved fig046_bubble_chart.png / .pdf")

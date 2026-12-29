@@ -60,6 +60,11 @@ ax.legend(handles=[Patch(color="C0", label="Lower bound of input"),
           loc="lower right", bbox_to_anchor=(1.0, 1.0), fontsize=6,
           borderaxespad=0)
 
+swings = np.abs(high - low)
+assert np.all(np.diff(swings) >= 0.0)
+assert names[-1] in ("Drug price", "Utility gain")
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig048_tornado.{ext}")
+plt.close(fig)
 print("saved fig048_tornado.png / .pdf")

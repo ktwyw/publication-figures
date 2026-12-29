@@ -15,6 +15,7 @@ from first dose to progression, death or data cut-off; descriptive, no
 interval and no test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -124,6 +125,8 @@ ax.legend(
     **key)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig133_swimmer_plot.{ext}")
+plt.close(fig)
 print("fig133_swimmer_plot: saved png + pdf")

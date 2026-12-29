@@ -1,17 +1,32 @@
 cff-version: 1.2.0
 message: "If this library helps your teaching or research, please cite it."
+type: software
 title: "Two Hundred Publication-Quality Figures"
+abstract: >-
+  Two hundred standalone, equation-derived, self-checking Matplotlib scripts
+  with shared style and manuscript-layout modules, an illustrated LaTeX/PDF
+  craft guide, and an interactive searchable web gallery spanning statistics,
+  materials characterization, transport phenomena, chemical engineering,
+  electrochemistry, genomics, clinical trials, machine learning, physics, and
+  multidisciplinary engineering.
 authors:
   - family-names: Wang
     given-names: Yanwei
-    affiliation: "Nazarbayev University"
-version: 3.0.0
-date-released: 2026-10-07
-url: "https://github.com/ktwyw/publication-figures"
-license: MIT
+    email: wangyanwei@gmail.com
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+version: 3.1.0
+date-released: "2026-12-29"
+repository-code: "https://github.com/ktwyw/publication-figures"
+url: "https://ktwyw.github.io/publication-figures/"
+license:
+  - MIT
+  - CC-BY-4.0
 keywords:
   - matplotlib
   - scientific-visualization
   - publication-figures
+  - data-visualization
   - reproducibility
-  - teaching
+  - engineering-education
+  - python

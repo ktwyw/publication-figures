@@ -33,6 +33,11 @@ sing = np.isclose(den, 0.0)
 h = np.where(sing, np.pi / 4 * np.sinc(1 / (2 * BETA)), h / np.where(
     sing, 1.0, den))
 
+# Self-checks: Nyquist zero-ISI criterion h(0) == 1 and h(m) == 0 for integer m != 0
+assert abs(float(h[t == 0.0][0]) - 1.0) < 1e-15
+int_nonzero = np.isclose(t, np.round(t)) & (~np.isclose(t, 0.0))
+assert np.max(np.abs(h[int_nonzero])) < 1e-14
+
 bits = rng.choice([-1.0, 1.0], NSYM)
 x = np.zeros(NSYM * SPS)
 x[::SPS] = bits
@@ -77,4 +82,5 @@ js.panel_label(ax_b, "b", x=-0.05)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig096_eye_diagram.{ext}")
+plt.close(fig)
 print("saved fig096_eye_diagram.png / .pdf")

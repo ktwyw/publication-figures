@@ -31,14 +31,16 @@ compounds = {"Compound A": (0.3, 1.1, 98),          # EC50, Hill slope, top
 fig, ax = plt.subplots(figsize=(3.5, 2.7))
 x_fit = np.logspace(-2.4, 2.4, 300)
 
+ec50_fits = []
 for i, (name, (ec50, hill, top)) in enumerate(compounds.items()):
     truth = four_pl(np.log10(conc), 2, top, np.log10(ec50), hill)
     reps = truth + rng.normal(0, 4, (3, conc.size))
     mean, sd = reps.mean(0), reps.std(0, ddof=1)
 
     popt, _ = curve_fit(four_pl, np.log10(conc), mean, sigma=sd,
-                        p0=(0, 100, 0, 1), maxfev=5000)
-    ec50_fit = 10 ** popt[2]
+                        absolute_sigma=True, p0=(0, 100, 0, 1), maxfev=5000)
+    ec50_fit = float(10 ** popt[2])
+    ec50_fits.append(ec50_fit)
 
     ax.errorbar(conc, mean, yerr=sd, fmt="o", ms=3.5, color=f"C{i}",
                 capsize=2, lw=0.9)
@@ -54,6 +56,11 @@ ax.set_xlabel("Concentration (µM)")
 ax.set_ylabel("Response (% of control)")
 ax.legend(loc="upper left", fontsize=6)
 
+assert ec50_fits[0] < ec50_fits[1] < ec50_fits[2]
+truth_ec50 = np.array([0.3, 2.0, 15.0])
+assert np.all(np.abs(np.array(ec50_fits) - truth_ec50) / truth_ec50 < 0.35)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig032_dose_response.{ext}")
+plt.close(fig)
 print("saved fig032_dose_response.png / .pdf")

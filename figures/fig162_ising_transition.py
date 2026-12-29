@@ -19,6 +19,7 @@ block jackknife for χ = N(⟨m²⟩ − ⟨|m|⟩²)/T. Snapshots: L = 64 after
 4,000 sweeps. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -120,7 +121,7 @@ print(f"fig162: self-check passed (T_c = {T_C:.6f}; at T = {TEMPS[0]:.1f}, "
 
 # ------------------------------------------------------------ FIGURE --
 fig = ms.figure(183, 84)
-PANEL_H, SNAP, GAP = 67.5, 20.0, 3.75          # mm; 3 SNAP + 2 GAP = PANEL_H
+PANEL_H, SNAP, GAP = 66.0, 19.5, 3.75          # mm; 3 SNAP + 2 GAP = PANEL_H
 ax_a = ms.axes(fig, 13, 10.5, 56, PANEL_H)
 ax_b = ms.axes(fig, 85, 10.5, 56, PANEL_H)
 ax_c = [ms.axes(fig, 157, 10.5 + (2 - i) * (SNAP + GAP), SNAP, SNAP)
@@ -138,7 +139,7 @@ for size, res in results.items():
                   color=colour, ms=2.6, mew=0, elinewidth=0.6, capsize=0,
                   label=f"L = {size}")
 ax_a.set_ylim(0, 1.05)
-ax_a.set_ylabel("Magnetisation per spin ⟨|m|⟩")
+ax_a.set_ylabel(r"Magnetisation per spin $\langle |m| \rangle$")
 ax_a.legend(loc="upper right", frameon=False, handlelength=1.6)
 
 # b, susceptibility: thin lines only guide the eye between temperatures
@@ -188,6 +189,8 @@ ms.assert_aligned([ax_a, ax_b])
 ms.assert_aligned([ax_a, ax_c[0]], edges=("top",))
 ms.assert_aligned([ax_a, ax_c[2]], edges=("bottom",))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig162_ising_transition.{ext}")
+plt.close(fig)
 print("fig162_ising_transition: saved png + pdf")

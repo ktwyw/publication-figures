@@ -38,6 +38,13 @@ y_int = m_rect * x_int + b_rect
 m_strip = (y_int - XB) / (x_int - XB)
 b_strip = XB - m_strip * XB
 
+# Self-checks: rectifying, stripping, and q-line meet at (x_int, y_int),
+# and R exceeds minimum reflux ratio R_min at the q-line / VLE pinch
+assert abs((m_rect * x_int + b_rect) - y_int) < 1e-12
+assert abs((m_strip * x_int + b_strip) - y_int) < 1e-12
+assert abs((m_q * x_int + b_q) - y_int) < 1e-12
+assert y_int < y_eq(x_int)                        # below VLE pinch => R > R_min
+
 
 def y_op(x):
     return np.where(x > x_int, m_rect * x + b_rect, m_strip * x + b_strip)
@@ -89,10 +96,14 @@ ax.annotate(f"feed stage = {feed_stage}", (x_int, y_int), xytext=(26, -26),
             arrowprops=dict(arrowstyle="-|>", lw=0.7, color="0.3"))
 ax.text(0.04, 0.975, f"$\\alpha$ = {ALPHA},  $R$ = {R},  $q$ = {Q}\n"
         f"$N$ = {n} stages (incl. reboiler)", fontsize=7, va="top")
-ax.text(0.508, 0.560, "$q$-line", fontsize=7, color="0.35",
-        rotation=-76, ha="left")
-ax.text(0.76, 0.845, "rectifying", fontsize=7, color="C1", rotation=33)
-ax.text(0.235, 0.245, "stripping", fontsize=7, color="C2", rotation=51)
+ax.text(0.502, 0.525, "$q$-line", fontsize=7, color="0.35",
+        rotation=-76, ha="left", va="center")
+ax.annotate("rectifying", xy=(0.74, m_rect * 0.74 + b_rect),
+            xytext=(0.78, 0.66), fontsize=7, color="C1", ha="center",
+            arrowprops=dict(arrowstyle="-|>", lw=0.65, color="C1"))
+ax.annotate("stripping", xy=(0.27, m_strip * 0.27 + b_strip),
+            xytext=(0.35, 0.21), fontsize=7, color="C2", ha="center",
+            arrowprops=dict(arrowstyle="-|>", lw=0.65, color="C2"))
 ax.text(0.042, 0.235, "equilibrium", fontsize=7, color="C0",
         rotation=60, ha="left")
 
@@ -103,4 +114,5 @@ ax.set_ylabel(r"vapour mole fraction, $y$")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig068_mccabe_thiele.{ext}")
+plt.close(fig)
 print(f"saved fig068_mccabe_thiele.png / .pdf  (N = {n}, feed = {feed_stage})")

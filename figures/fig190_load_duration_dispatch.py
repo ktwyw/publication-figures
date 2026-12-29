@@ -18,6 +18,7 @@ F + c·h with F = 55, 105, 240 $ per kW-year and c = 95, 48, 18 $ per MWh
 for peaker, mid-merit and baseload. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import ConnectionPatch
 from matplotlib.ticker import FuncFormatter
@@ -187,6 +188,8 @@ ms.panel_label(ax_b, "b", dx_pt=-34, dy_pt=2)
 ms.assert_aligned([ax_a, ax_b], edges=("left", "right"))
 ms.assert_aligned([ax_b, ax_cap])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig190_load_duration_dispatch.{ext}")
+plt.close(fig)
 print("fig190_load_duration_dispatch: saved png + pdf")

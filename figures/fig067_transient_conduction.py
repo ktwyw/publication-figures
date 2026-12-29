@@ -26,10 +26,9 @@ HERE = js.HERE
 
 
 def zeta_roots(bi, n_terms=60):
-    """Roots of z tan(z) = Bi, one per branch (k*pi, k*pi + pi/2)."""
-    f = lambda z: z * np.tan(z) - bi
-    return np.array([brentq(f, k * np.pi + 1e-9,
-                            k * np.pi + np.pi / 2 - 1e-9)
+    """Roots of z*sin(z) - Bi*cos(z) = 0, one per branch [k*pi, k*pi + pi/2]."""
+    f = lambda z: z * np.sin(z) - bi * np.cos(z)
+    return np.array([brentq(f, k * np.pi, k * np.pi + 0.5 * np.pi, xtol=1e-14)
                      for k in range(n_terms)])
 
 
@@ -48,6 +47,11 @@ bi_list = [(0.1, "0.1"), (1.0, "1"), (10.0, "10"), (1e6, r"\infty")]
 tform = ax_a.get_yaxis_transform()
 for i, (bi, lab) in enumerate(bi_list):
     th, z, c = theta0(fo, bi)
+    # Self-checks: eigenrelation z*sin(z) == Bi*cos(z) & completeness sum(C_n) -> 1
+    assert np.max(np.abs(z * np.sin(z) - bi * np.cos(z)) / np.hypot(z, bi)) < 1e-12
+    if bi <= 10.0:
+        assert abs(z[0] * np.tan(z[0]) - bi) < 1e-12
+    assert abs(np.sum(c) - 1.0) < 0.015
     ax_a.semilogy(fo, th, color=f"C{i}", lw=1.2)
     ax_a.semilogy(fo, c[0] * np.exp(-z[0] ** 2 * fo), ls="--", lw=0.8,
                   color=f"C{i}")
@@ -70,6 +74,8 @@ ax_a.set_ylabel(r"centre temperature, $\theta_0$")
 # ------------------------------- (b) first eigenvalue vs Biot ----
 bi_grid = np.logspace(-2, 3, 200)
 z1 = np.array([zeta_roots(b, 1)[0] for b in bi_grid])
+assert abs(zeta_roots(1e-5, 1)[0] / np.sqrt(1e-5) - 1.0) < 1e-5
+assert abs(zeta_roots(1e7, 1)[0] - np.pi / 2) < 1e-6
 ax_b.loglog(bi_grid, z1, color="black", lw=1.2)
 ax_b.loglog(bi_grid, np.sqrt(bi_grid), ls="--", lw=0.9, color="C0")
 ax_b.axhline(np.pi / 2, ls=":", lw=0.9, color="C3")
@@ -89,4 +95,5 @@ js.panel_label(ax_b, "b", x=-0.17)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig067_transient_conduction.{ext}")
+plt.close(fig)
 print("saved fig067_transient_conduction.png / .pdf")

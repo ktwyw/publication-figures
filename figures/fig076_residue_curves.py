@@ -54,6 +54,12 @@ ax.axis("off")
 tri = np.array([V_H, V_I, V_L, V_H]).T
 ax.plot(tri[0], tri[1], color="black", lw=1.1)
 
+# Self-checks: pure-component vertices are fixed points of dx/dxi = x - y
+for v_idx in range(3):
+    e_v = np.zeros(3)
+    e_v[v_idx] = 1.0
+    assert np.allclose(rhs(0.0, e_v), 0.0, atol=1e-15)
+
 for xl, xi in SEEDS:
     x0 = np.array([xl, xi, 1 - xl - xi])
     branches = []
@@ -63,6 +69,9 @@ for xl, xi in SEEDS:
                         dense_output=True)
         branches.append(sol.y[:, ::(1 if sign > 0 else -1)])
     x_full = np.hstack([branches[1], x0[:, None], branches[0]])
+    # Simplex mass conservation & monotonic depletion of light component
+    assert np.max(np.abs(np.sum(x_full, axis=0) - 1.0)) < 1e-10
+    assert np.all(np.diff(x_full[0]) < 1e-9)
     P = to_xy(x_full)
     ax.plot(P[0], P[1], color="C0", lw=0.9)
     # direction arrow anchored mid-descent (x_L ~ 0.5), finite length:
@@ -93,4 +102,5 @@ ax.set_ylim(-0.20, 1.02)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig076_residue_curves.{ext}")
+plt.close(fig)
 print("saved fig076_residue_curves.png / .pdf")

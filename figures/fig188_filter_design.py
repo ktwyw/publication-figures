@@ -18,6 +18,7 @@ second-order sections. No data: every curve is computed from the
 equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal
 
@@ -105,7 +106,7 @@ Y0, H = 11.0, 48.0
 ax_a = ms.axes(fig, 13, Y0, 58, H)
 ax_b = ms.axes(fig, 86, Y0, 32, H)
 ax_c = ms.axes(fig, 131, Y0, H, H)
-ax_in = ms.axes(fig, 13 + 29, Y0 + 24.5, 25, 11)    # passband detail, in a
+ax_in = ms.axes(fig, 13 + 29, Y0 + 25.5, 25, 11)    # passband detail, in a
 MASK = dict(color=ms.GREY_LIGHT, alpha=0.55, lw=0)
 
 
@@ -192,6 +193,8 @@ ms.panel_label(ax_b, "b", dx_pt=-26)
 ms.panel_label(ax_c, "c", dx_pt=-24)
 ms.assert_aligned([ax_a, ax_b, ax_c])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig188_filter_design.{ext}")
+plt.close(fig)
 print("fig188_filter_design: saved png + pdf")

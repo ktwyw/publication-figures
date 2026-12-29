@@ -72,6 +72,10 @@ ax_set.set_xlabel("Set size")
 ax_set.tick_params(left=False, labelleft=False)
 ax_set.spines["left"].set_visible(False)
 
+assert np.all(np.diff(counts) <= 0)
+assert counts[0] >= 120 and np.all(set_sizes >= counts[0])
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig031_upset.{ext}")
+plt.close(fig)
 print("saved fig031_upset.png / .pdf")

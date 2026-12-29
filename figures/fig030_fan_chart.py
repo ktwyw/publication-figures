@@ -51,6 +51,10 @@ handles += [Patch(color="C0", alpha=a, label=f"{lab} interval")
             for _, _, a, lab in bands]
 ax.legend(handles=handles, loc="upper left", fontsize=6)
 
+assert np.all((q[5] <= q[10]) & (q[10] <= q[25]) & (q[25] <= q[50])
+              & (q[50] <= q[75]) & (q[75] <= q[90]) & (q[90] <= q[95]))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig030_fan_chart.{ext}")
+plt.close(fig)
 print("saved fig030_fan_chart.png / .pdf")

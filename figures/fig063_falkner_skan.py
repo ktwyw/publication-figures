@@ -23,7 +23,7 @@ import journal_style as js
 
 js.apply()
 HERE = js.HERE
-ETA_MAX = 12.0
+ETA_MAX = 14.0
 
 
 def shoot(beta, s, dense=False):
@@ -36,13 +36,23 @@ def shoot(beta, s, dense=False):
         return y[1] + 1.0
 
     overshoot.terminal = undershoot.terminal = True
-    return solve_ivp(rhs, [0, ETA_MAX], [0.0, 0.0, s], rtol=1e-7, atol=1e-9,
+    return solve_ivp(rhs, [0, ETA_MAX], [0.0, 0.0, s], rtol=1e-9, atol=1e-11,
                      dense_output=dense, events=[overshoot, undershoot])
 
 
 def wall_shear(beta):
     g = lambda s: shoot(beta, s).y[1, -1] - 1.0
-    return brentq(g, 1e-6, 2.6, xtol=1e-10)
+    return brentq(g, 1e-6, 2.6, xtol=1e-11)
+
+
+# Exact separation point where wall shear f''(0) == 0
+BETA_SEP = brentq(lambda b: shoot(b, 0.0).y[1, -1] - 1.0,
+                  -0.202, -0.195, xtol=1e-11)
+S_BLASIUS = wall_shear(0.0)
+S_HIEMENZ = wall_shear(1.0)
+assert abs(BETA_SEP - (-0.198838)) < 1e-5
+assert abs(S_BLASIUS - 0.469600) < 1e-5
+assert abs(S_HIEMENZ - 1.232588) < 1e-5
 
 
 # ------------------------------------------------------------- PLOT ----
@@ -69,16 +79,19 @@ ax_a.set_ylabel(r"similarity variable, $\eta$")
 ax_a.legend(loc="upper left", fontsize=7, frameon=False,
             borderaxespad=0.3, handlelength=1.6)
 
-# (b) wall shear vs beta
-beta_grid = np.concatenate([np.linspace(-0.195, -0.10, 8),
-                            np.linspace(-0.05, 1.0, 12)])
-shear = np.array([wall_shear(b) for b in beta_grid])
+# (b) wall shear vs beta (square-root spacing near separation + exact endpoint)
+beta_near = BETA_SEP + np.linspace(np.sqrt(1e-5), np.sqrt(0.10), 16) ** 2
+beta_far = np.linspace(BETA_SEP + 0.12, 1.0, 14)
+beta_pos = np.concatenate([beta_near, beta_far])
+shear_pos = np.array([wall_shear(b) for b in beta_pos])
+beta_grid = np.concatenate([[BETA_SEP], beta_pos])
+shear = np.concatenate([[0.0], shear_pos])
 ax_b.plot(beta_grid, shear, color="black", lw=1.2)
 ax_b.axhline(0, lw=0.5, color="0.6")
 
-anchors = [(-0.1988, 0.0, r"separation, $\beta \approx -0.199$", (10, 8)),
-           (0.0, 0.4696, r"Blasius, $f''(0) = 0.4696$", (8, -4)),
-           (1.0, 1.2326, r"stagnation, $1.2326$", (-8, 6))]
+anchors = [(BETA_SEP, 0.0, r"separation, $\beta \approx -0.199$", (10, 8)),
+           (0.0, S_BLASIUS, r"Blasius, $f''(0) = 0.4696$", (8, -4)),
+           (1.0, S_HIEMENZ, r"stagnation, $1.2326$", (-8, 6))]
 for xb, yb, lab, off in anchors:
     ax_b.plot(xb, yb, "o", ms=4, mfc="white", mec="C3", mew=1.1,
               clip_on=False, zorder=5)
@@ -96,4 +109,5 @@ js.panel_label(ax_b, "b", x=-0.15)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig063_falkner_skan.{ext}")
+plt.close(fig)
 print("saved fig063_falkner_skan.png / .pdf")

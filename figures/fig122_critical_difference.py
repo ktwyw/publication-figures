@@ -16,6 +16,7 @@ at α = 0.05 (thick bars join methods that do not differ). All data are
 simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -70,8 +71,8 @@ print(f"fig122: self-check passed (mean ranks sum to {mean_rank.sum():.1f} "
 # ------------------------------------------------------------ FIGURE --
 # x is the average rank (reversed); y is millimetres below the rank axis
 DEPTH, ROW0, ROW_STEP = 21.0, 9.5, 4.6
-fig = ms.figure(120, 47)
-ax = ms.axes(fig, 33, 11.5, 54, DEPTH)
+fig = ms.figure(120, 50)
+ax = ms.axes(fig, 33, 14.5, 54, DEPTH)
 ax.set_xlim(K + 0.25, 0.75)
 ax.set_ylim(DEPTH, 0)
 ax.xaxis.tick_top()
@@ -115,13 +116,15 @@ for position, m in enumerate(order):
             ha="left" if right else "right", va="center",
             fontweight="bold" if colour == ms.VERMILLION else "normal")
 
-fig.text(0.5, 0.085, f"Friedman χ² = {chi2:.1f}, d.f. = {K - 1}, "
+fig.text(0.5, 0.11, rf"Friedman χ$^2$ = {chi2:.1f}, d.f. = {K - 1}, "
          f"{ms.format_p(p_value)}; n = {N_DATASETS} datasets\nBars join "
          "methods that do not differ (Nemenyi test, α = 0.05)",
-         ha="center", va="center", fontsize=ms.FS_TICK, color=ms.GREY_DARK,
-         linespacing=1.35)
+         ha="center", va="center", fontsize=ms.FS_MATH, color=ms.GREY_DARK,
+         linespacing=1.3)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig122_critical_difference.{ext}")
+plt.close(fig)
 print("fig122_critical_difference: saved png + pdf")

@@ -16,6 +16,7 @@ medium, an occipital N1 (−4 µV, 170 ms) and a parietal P3 (+8 µV,
 380 ms), plus smooth noise (s.d. 0.25 µV); 500 Hz. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Circle
 from scipy import interpolate, ndimage
@@ -187,6 +188,8 @@ ms.panel_label(ax_a, "a", dx_pt=-28, dy_pt=8)
 ms.panel_label(ax_b, "b", dx_pt=-6, dy_pt=8)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig182_eeg_topomap.{ext}")
+plt.close(fig)
 print("fig182_eeg_topomap: saved png + pdf")

@@ -17,6 +17,7 @@ Data: hits called by two methods among 4,000 candidates in each of three
 datasets; counts only, no hypothesis test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Circle
@@ -166,6 +167,8 @@ print(f"fig141: self-check passed (lens area = intersection to "
 ms.assert_aligned(panels + [ax_key])
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig141_euler_proportional.{ext}")
+plt.close(fig)
 print("fig141_euler_proportional: saved png + pdf")

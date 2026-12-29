@@ -1,4 +1,4 @@
-# regenerated outputs (run `make figures`)
+# regenerated outputs (run `make figures` or `python tools/verify_all.py --render`)
 figures/*.png
 figures/*.pdf
 !figures/figure_guide.pdf
@@ -8,5 +8,11 @@ figures/figure_guide.aux
 figures/figure_guide.log
 figures/figure_guide.out
 figures/figure_guide.toc
+_site/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/

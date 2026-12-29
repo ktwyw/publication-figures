@@ -22,6 +22,7 @@ adjustment. All data are simulated.
 
 from itertools import product
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import stats
@@ -196,6 +197,8 @@ for axis, letter in ((ax, "a"), (ax_b, "b")):
     ms.panel_label(axis, letter, dx_pt=-112)
 ms.assert_aligned([ax, ax_b], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig138_specification_curve.{ext}")
+plt.close(fig)
 print("fig138_specification_curve: saved png + pdf")

@@ -24,7 +24,7 @@ HERE = js.HERE
 # ------------------------------------------------------------ theory ----
 TM = 1000.0                                       # eutectoid, K (727 C)
 A_DIFF, B_NUCL = 25_000.0, 3.0e8                  # K, K^3 (illustrative)
-T_NOSE_TIME = 1.2                                 # s at the nose
+T_NOSE_TIME = 2.0                                 # s at the nose
 
 T_k = np.linspace(560, 992, 500)
 f = A_DIFF / T_k + B_NUCL / (T_k * (TM - T_k) ** 2)
@@ -41,8 +41,14 @@ for t_curve, color, lab, x_lab in [(t_start, "black", "1%", 0.62),
                                    (t_finish, "0.45", "99%", 0.62)]:
     m = t_curve < 2e5
     ax.plot(t_curve[m], T_c[m], color=color, lw=1.2)
-nose_i = np.argmin(t_start)
-ax.text(0.80, T_c[nose_i] + 8, "1%", fontsize=7, ha="center")
+nose_i = int(np.argmin(t_start))
+assert 0 < nose_i < T_k.size - 1
+assert abs(t_start[nose_i] - T_NOSE_TIME) < 1e-12
+# Fast quench (200 C/s) misses the entire C-curve; slow cool (2 C/s) crosses pearlite
+assert np.all((780.0 - T_c) / 200.0 < t_start)
+t_slow_nose = (780.0 - T_c[nose_i]) / 2.0
+assert t_slow_nose > t_finish[nose_i]
+ax.text(1.30, T_c[nose_i] + 8, "1%", fontsize=7, ha="center")
 ax.text(t_finish[nose_i] * 1.5, T_c[nose_i] + 6, "99%", fontsize=7,
         color="0.45")
 
@@ -80,4 +86,5 @@ ax.set_ylabel("temperature (\u00b0C)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig072_ttt.{ext}")
+plt.close(fig)
 print("saved fig072_ttt.png / .pdf")

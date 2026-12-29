@@ -51,6 +51,12 @@ ax.set_xlim(0.35, len(data) + 0.75)
 ax.set_ylabel("Reaction time (ms)")
 ax.set_xlabel("Condition")
 
+meds = [float(np.median(d)) for d in data]
+assert meds[0] < meds[1] < meds[2]
+assert all(np.all(b.get_paths()[0].vertices[:, 0] <= p + 1e-12)
+           for b, p in zip(parts["bodies"], pos))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig006_raincloud.{ext}")
+plt.close(fig)
 print("saved fig006_raincloud.png / .pdf")

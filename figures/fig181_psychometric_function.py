@@ -17,6 +17,7 @@ threshold; binomial); error bars, Wilson 95% intervals; bar, 2.5th-97.5th
 percentiles of 600 parametric-bootstrap refits. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, stats
 
@@ -133,14 +134,14 @@ ax.plot(c_hat, Y_BAR, "o", ms=3.4, mfc="white", mec=ms.VERMILLION,
 ax.text(ci_high * 1.1, Y_BAR, "Bootstrap 95% CI", color=ms.VERMILLION,
         va="center", fontsize=ms.FS_TICK)
 
-ax.text(0.985, 0.57, f"Threshold c₇₅ = {c_hat:.1f}%\n"
+ax.text(0.985, 0.57, rf"Threshold $c_{{75}}$ = {c_hat:.1f}%" "\n"
         f"(95% CI {ci_low:.1f}–{ci_high:.1f}%)\n"
         f"Slope β = {fitted[1]:.1f}\nLapse λ = {fitted[2]:.2f}",
-        transform=ax.transAxes, ha="right", va="top", fontsize=ms.FS_TICK,
-        linespacing=1.35)
+        transform=ax.transAxes, ha="right", va="top", fontsize=ms.FS_MATH,
+        linespacing=1.3)
 ax.text(0.03, 0.97, "Weibull fit (maximum likelihood)", color=ms.BLUE,
         transform=ax.transAxes, va="top", fontsize=ms.FS_TICK)
-ax.text(0.03, 0.895, f"Point area ∝ trials (n = {n_trials.min()}–"
+ax.text(0.03, 0.895, rf"Point area $\propto$ trials (n = {n_trials.min()}–"
         f"{n_trials.max()});\nbars, Wilson 95% intervals",
         transform=ax.transAxes, va="top", fontsize=ms.FS_SMALL,
         color=ms.GREY_DARK)
@@ -157,6 +158,8 @@ ax.set_xlabel("Stimulus contrast (%)")
 ax.set_ylabel("Proportion correct")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig181_psychometric_function.{ext}")
+plt.close(fig)
 print("fig181_psychometric_function: saved png + pdf")

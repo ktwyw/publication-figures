@@ -51,6 +51,9 @@ ax.set_xticks(x, [start_label] + [s for s, _ in steps] + [end_label],
 ax.set_ylabel("CO$_2$ emissions (Mt yr$^{-1}$)")
 ax.set_ylim(0, max(start, start + steps[0][1]) * 1.12)
 
+assert np.isclose(level, end) and np.isclose(end, 80.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig028_waterfall.{ext}")
+plt.close(fig)
 print("saved fig028_waterfall.png / .pdf")

@@ -68,6 +68,12 @@ cbar = fig.colorbar(im, cax=cax)
 cbar.set_label("Row $z$-score")
 cbar.outline.set_linewidth(0.8)
 
+assert np.allclose(Xz.mean(axis=1), 0.0) and np.allclose(Xz.std(axis=1), 1.0)
+assert sorted(order_r) == list(range(n_genes))
+assert sorted(order_c) == list(range(n_samples))
+assert len({samples[i][0] for i in order_c[:6]}) == 1
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig015_clustered_heatmap.{ext}")
+plt.close(fig)
 print("saved fig015_clustered_heatmap.png / .pdf")

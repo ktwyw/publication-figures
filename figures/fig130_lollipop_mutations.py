@@ -18,6 +18,7 @@ residue; hotspot, count above the upper 0.01 / 420 Poisson quantile of
 the background rate. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import stats
@@ -142,6 +143,8 @@ print(f"fig130: self-check passed (counts sum to {N_MUTATIONS} mutations; "
 
 ms.assert_aligned([ax, ax_bar], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig130_lollipop_mutations.{ext}")
+plt.close(fig)
 print("fig130_lollipop_mutations: saved png + pdf")

@@ -18,6 +18,7 @@ multiplicative read noise. Bold lines, fit to the four wells pooled;
 bars, mean ± s.d. of the per-well fits. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, stats
 
@@ -130,7 +131,7 @@ ax_a.annotate("", xy=(lag, LOW), xytext=(0, LOW),
 ax_a.text(lag + 0.4, LOW, f"Lag λ = {lag:.1f} h", va="center")
 t_mid = lag + 0.3 * asym / mu
 ax_a.text(t_mid + 0.7, np.exp(start + mu * (t_mid - lag)),
-          f"Tangent, slope {MU_MAX}\n= {mu:.2f} h⁻¹", va="top",
+          f"Tangent, slope {MU_MAX}\n" rf"= {mu:.2f} h$^{{-1}}$", va="top",
           fontsize=ms.FS_MATH, linespacing=1.2)
 ax_a.set_yscale("log")
 ms.plain_log_ticks(ax_a.yaxis)
@@ -138,7 +139,7 @@ ax_a.set_xlim(0, 18)
 ax_a.set_ylim(0.004, 3)
 ax_a.set_xticks(np.arange(0, 19, 3))
 ax_a.set_xlabel("Time (h)")
-ax_a.set_ylabel("Optical density, OD₆₀₀")
+ax_a.set_ylabel(r"Optical density, OD$_{600}$", fontsize=ms.FS_MATH)
 ax_a.text(0.04, 0.97, f"n = {N_WELLS} wells per strain\n"
           "Thin, wells; bold, Gompertz fit", transform=ax_a.transAxes,
           va="top", fontsize=ms.FS_SMALL, color=ms.GREY_DARK, linespacing=1.3)
@@ -161,7 +162,7 @@ for ax, column, p_value in ((ax_mu, 2, p_mu), (ax_lag, 3, p_lag)):
             fontsize=ms.FS_SMALL)
 ax_mu.set_ylim(0.4, 1.1)
 ax_mu.set_yticks([0.4, 0.6, 0.8, 1.0])
-ax_mu.set_ylabel(f"{MU_MAX} (h⁻¹)", fontsize=ms.FS_MATH)
+ax_mu.set_ylabel(rf"{MU_MAX} (h$^{{-1}}$)", fontsize=ms.FS_MATH)
 ax_mu.tick_params(labelbottom=False)
 ax_lag.set_ylim(0, 8)
 ax_lag.set_yticks([0, 2, 4, 6, 8])
@@ -176,6 +177,8 @@ ms.assert_aligned([ax_a, ax_mu], edges=("top",))
 ms.assert_aligned([ax_a, ax_lag], edges=("bottom",))
 ms.assert_aligned([ax_mu, ax_lag], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig180_growth_curves.{ext}")
+plt.close(fig)
 print("fig180_growth_curves: saved png + pdf")

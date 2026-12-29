@@ -15,6 +15,7 @@ comparison by two-sided Welch's t-test (printed, not drawn). All data
 are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -103,7 +104,7 @@ ax.set_ylim(0, Y_MAX)
 ax.set_xticks(DAYS)
 ax.set_yticks(np.arange(0, Y_MAX + 1, 300))
 ax.set_xlabel("Time after implantation (days)")
-ax.set_ylabel("Tumour volume (mm³)")
+ax.set_ylabel("Tumour volume (mm$^3$)", fontsize=ms.FS_MATH)
 # dosing-period bar above the plot area, so no line crosses any text
 above = ax.get_xaxis_transform()
 ax.plot([TREATMENT_START, DAYS[-1]], [1.035, 1.035], transform=above,
@@ -115,6 +116,8 @@ ax.text(0.03, 0.95, "n = 8 animals per arm\nMean ± s.d.",
         color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig102_tumour_growth_arms.{ext}")
+plt.close(fig)
 print("fig102_tumour_growth_arms: saved png + pdf")

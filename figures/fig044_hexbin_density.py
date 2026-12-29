@@ -49,12 +49,16 @@ ax.set_ylim(0, 1000)
 ax.set_xlabel("Forward scatter (a.u.)")
 ax.set_ylabel("Side scatter (a.u.)")
 ax.text(0.97, 0.03, f"$n$ = {fsc.size:,} cells", transform=ax.transAxes,
-        ha="right", va="bottom", fontsize=6.5)
+        ha="right", va="bottom", fontsize=6.5,
+        path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
 
 cbar = fig.colorbar(hb, ax=ax, pad=0.02)
 cbar.set_label("Cells per bin")
 cbar.outline.set_linewidth(0.8)
 
+assert 30.0 < pct < 50.0 and int(hb.get_array().sum()) == fsc.size
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig044_hexbin_density.{ext}")
+plt.close(fig)
 print("saved fig044_hexbin_density.png / .pdf")

@@ -19,6 +19,7 @@ error bars 95% Wilson intervals; line, u = (1 − exp(−4Nsp₀))/
 (1 − exp(−4Ns)) (Kimura 1962). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -119,21 +120,22 @@ for ax, n in zip(drift_axes, SIZES):
     ax.set_xticks([0, 100, 200])
     ax.set_yticks(np.linspace(0, 1, 5))
     ax.spines["left"].set_bounds(0, 1)
-    ax.text(0.5, 1.17, f"N = {n:,}", transform=ax.transAxes, ha="center",
+    ax.text(0.5, 1.20, f"N = {n:,}", transform=ax.transAxes, ha="center",
             va="bottom", fontweight="bold")
-    ax.text(0.5, 1.02, f"E[H₂₀₀]/H₀ = {decay[-1]:.3f}\n"
+    ax.text(0.5, 1.02,
+            rf"$\mathrm{{E}}[H_{{200}}]/H_{{0}}$ = {decay[-1]:.3f}" "\n"
             f"fixed or lost: {absorbed.sum()} of {N_SHOWN}",
             transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=ms.FS_SMALL, color=ms.GREY_DARK, linespacing=1.25)
+            fontsize=ms.FS_MATH, color=ms.GREY_DARK, linespacing=1.2)
     if ax is not drift_axes[0]:
         ax.tick_params(labelleft=False)
 drift_axes[2].text(0.06, 0.97,
                    "Blue, both alleles present\nGrey, fixed or lost",
                    transform=drift_axes[2].transAxes, va="top",
                    fontsize=ms.FS_SMALL, color=ms.GREY_DARK, linespacing=1.3)
-drift_axes[2].text(0.06, 0.05, "Band, p₀ ± 1 s.d. (theory)",
+drift_axes[2].text(0.06, 0.05, r"Band, $p_{0} \pm 1$ s.d.",
                    transform=drift_axes[2].transAxes, va="bottom",
-                   fontsize=ms.FS_SMALL, color=ms.GREY_DARK)
+                   fontsize=ms.FS_MATH, color=ms.GREY_DARK)
 drift_axes[0].set_ylabel("Allele frequency p")
 drift_axes[1].set_xlabel("Generation")
 
@@ -149,14 +151,14 @@ for k in range(SCALED_S.size):
                   fmt="o", ms=4.0 if k == neutral else 3.0, color=colour,
                   mec="white", mew=0.4, ecolor=colour, elinewidth=0.7,
                   capsize=1.6, capthick=0.7, zorder=3)
-ax_d.annotate("Neutral: u = p₀", xy=(0, P_SEL), xytext=(7, -7),
+ax_d.annotate(r"Neutral: $u = p_{0}$", xy=(0, P_SEL), xytext=(7, -7),
               textcoords="offset points", color=ms.VERMILLION, va="center",
-              fontsize=ms.FS_TICK)
+              fontsize=ms.FS_MATH)
 ax_d.text(0.04, 0.97, "Line, Kimura diffusion formula\n"
-          f"Points, {N_RUNS:,} simulated populations;\n"
-          "bars, 95% CI\n"
-          f"N = {N_SEL}, p₀ = {P_SEL}", transform=ax_d.transAxes, va="top",
-          fontsize=ms.FS_SMALL, color=ms.GREY_DARK, linespacing=1.3)
+          f"Points, {N_RUNS:,} runs (bars, 95% CI)\n"
+          rf"$N$ = {N_SEL}, $p_{{0}}$ = {P_SEL}",
+          transform=ax_d.transAxes, va="top",
+          fontsize=ms.FS_MATH, color=ms.GREY_DARK, linespacing=1.25)
 ax_d.set_xlim(fine[0], fine[-1])
 ax_d.set_ylim(0, 0.8)
 ax_d.set_xticks(np.arange(-2, 7, 2))
@@ -164,10 +166,12 @@ ax_d.set_xlabel("Scaled selection coefficient 2Ns")
 ax_d.set_ylabel("Fixation probability u")
 
 for ax, letter in zip(drift_axes, "abc"):
-    ms.panel_label(ax, letter, dx_pt=-26 if letter == "a" else -6, dy_pt=22)
-ms.panel_label(ax_d, "d", dx_pt=-26, dy_pt=22)
+    ms.panel_label(ax, letter, dx_pt=-26 if letter == "a" else -6, dy_pt=24)
+ms.panel_label(ax_d, "d", dx_pt=-26, dy_pt=24)
 ms.assert_aligned(drift_axes + [ax_d])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig179_genetic_drift.{ext}")
+plt.close(fig)
 print("fig179_genetic_drift: saved png + pdf")

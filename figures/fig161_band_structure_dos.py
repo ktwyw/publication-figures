@@ -19,6 +19,7 @@ the 2 × 2 Bloch Hamiltonian is diagonalised to test the closed form.
 No data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import to_rgb
 
@@ -145,7 +146,8 @@ ax_b.plot([0.45 * dos_max, x_max], [0, 0], color=ms.GREY, lw=0.6,
           ls=(0, (4, 3)))
 ax_b.text(0.97 * x_max, 0.13, "Fermi level", ha="right", va="bottom",
           fontsize=ms.FS_TICK, color=ms.GREY_DARK)
-ax_b.text(0.26 * dos_max, -0.1, "g ∝ |E|", fontsize=ms.FS_TICK, va="top")
+ax_b.text(0.26 * dos_max, -0.1, r"$g \propto |E|$", fontsize=ms.FS_TICK,
+          va="top")
 for sign, va in ((1, "bottom"), (-1, "top")):
     ax_b.text(0.97 * x_max, sign * 1.5, "van Hove\nsingularity\nE = "
               + ("+t" if sign > 0 else "−t"), ha="right", va=va,
@@ -160,6 +162,8 @@ ms.panel_label(ax_a, "a", dx_pt=-26)
 ms.panel_label(ax_b, "b", dx_pt=-3)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig161_band_structure_dos.{ext}")
+plt.close(fig)
 print("fig161_band_structure_dos: saved png + pdf")

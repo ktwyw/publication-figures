@@ -33,6 +33,10 @@ sig = SIG0 + KY * x + rng.normal(0, 9, x.size)
 sig_err = np.full(x.size, 12.0)
 
 res = stats.linregress(x, sig)
+# Self-check: Hall-Petch fit recovers true SIG0 and KY within 2.5*SE
+se_intercept = res.stderr * np.sqrt(np.mean(x**2))
+assert abs(res.intercept - SIG0) <= 2.5 * se_intercept
+assert abs(res.slope - KY) <= 2.5 * res.stderr
 xf = np.linspace(0, 0.78, 50)
 ax_a.plot(xf, res.intercept + res.slope * xf, color="C1", lw=1.1)
 ax_a.errorbar(x, sig, yerr=sig_err, fmt="o", ms=4, mfc="white", color="C0",
@@ -69,6 +73,15 @@ Y = np.log(-np.log(1 - F))
 fit = stats.linregress(np.log(sig_f), Y)
 m_hat = fit.slope
 s0_hat = np.exp(-fit.intercept / fit.slope)
+# Self-checks: exact Weibull double-log linearisation, F(sigma_0) = 1 - 1/e,
+# and sample modulus within 2.5 Cramer-Rao standard errors (0.78 * m / sqrt(N))
+f_exact = 1.0 - np.exp(-((sig_f / S0_TRUE) ** M_TRUE))
+fit_exact = stats.linregress(np.log(sig_f), np.log(-np.log(1.0 - f_exact)))
+assert abs(fit_exact.slope - M_TRUE) < 1e-12
+assert abs(np.exp(-fit_exact.intercept / fit_exact.slope) - S0_TRUE) < 1e-11
+assert abs((1.0 - np.exp(-np.exp(0.0))) - (1.0 - np.exp(-1.0))) < 1e-15
+assert abs(m_hat - M_TRUE) <= 2.5 * (0.78 * M_TRUE / np.sqrt(N))
+assert abs(s0_hat - S0_TRUE) / S0_TRUE < 0.10
 
 sf = np.linspace(sig_f[0] * 0.93, sig_f[-1] * 1.05, 50)
 ax_b.plot(sf, fit.intercept + fit.slope * np.log(sf), color="C1", lw=1.1)
@@ -106,4 +119,5 @@ js.panel_label(ax_b, "b", x=-0.16)
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig077_hallpetch_weibull.{ext}")
+plt.close(fig)
 print("saved fig077_hallpetch_weibull.png / .pdf")

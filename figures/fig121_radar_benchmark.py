@@ -13,6 +13,7 @@ Statistics: n = 5 random seeds per method and task; vertices, mean over
 seeds; no interval is drawn and no test is made. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -118,6 +119,8 @@ fig.text(0.5, 0.085, "Outward is better on every spoke; rings mark "
          color=ms.GREY_DARK)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig121_radar_benchmark.{ext}")
+plt.close(fig)
 print("fig121_radar_benchmark: saved png + pdf")

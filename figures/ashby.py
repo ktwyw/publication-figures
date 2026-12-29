@@ -15,7 +15,6 @@ guessed - the recurring failure mode this module retires.
 """
 
 import numpy as np
-import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, NullFormatter
 
 
@@ -51,7 +50,7 @@ def slope_angle(ax, n):
 
 
 def bubble(ax, cx, cy, thick, length, tilt, color, label, dx=0.0, dy=0.0,
-           fontsize=7, alpha=0.30):
+           fontsize=7, alpha=0.30, text_color=None):
     """Material-family ellipse; (cx, cy) in log10, sizes in decades."""
     t = np.linspace(0, 2 * np.pi, 200)
     a, b = length / 2, thick / 2                     # major axis along tilt
@@ -61,8 +60,11 @@ def bubble(ax, cx, cy, thick, length, tilt, color, label, dx=0.0, dy=0.0,
     ax.fill(10**lx, 10**ly, facecolor=color, alpha=alpha, lw=0, zorder=2)
     ax.plot(10**lx, 10**ly, color=color, lw=0.9, zorder=3)
     if label:
+        tcol = text_color or (
+            "#8A6D00" if str(color).upper() == "#F0E442" else color
+        )
         ax.text(10 ** (cx + dx), 10 ** (cy + dy), label, ha="center",
-                va="center", fontsize=fontsize, color=color, zorder=4,
+                va="center", fontsize=fontsize, color=tcol, zorder=4,
                 fontweight="bold")
 
 
@@ -74,6 +76,8 @@ def guideline(ax, n, x_anchor, y_anchor, label=None, lab_x=None,
     ax.plot(xx, y_anchor * (xx / x_anchor) ** n, ls=ls, lw=lw, color=color,
             zorder=1)
     if label is not None:
+        if lab_x is None:
+            lab_x = float(np.sqrt(x0 * x1))
         y_lab = y_anchor * (lab_x / x_anchor) ** n * lab_shift
         ax.text(lab_x, y_lab, label, rotation=slope_angle(ax, n),
                 rotation_mode="anchor", ha="center", fontsize=fontsize,

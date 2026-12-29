@@ -17,6 +17,7 @@ gene's maximum across populations. All data are simulated; the embedding
 is a simulated two-dimensional layout, not the output of UMAP or t-SNE.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import manuscript as ms
@@ -145,6 +146,8 @@ print(f"fig111: self-check passed (every gene peaks at 1; top-2 genes = "
       f"plotted; panel edges within {worst:.2f} pt)")
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig111_embedding_dotplot.{ext}")
+plt.close(fig)
 print("fig111_embedding_dotplot: saved png + pdf")

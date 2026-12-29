@@ -10,6 +10,7 @@ Statistics: n = 130 patients per arm; ticks, censored observations;
 two-sided log-rank test. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
@@ -125,7 +126,10 @@ ax_risk.text(-0.03, -1.05, "No. at risk",
              transform=ax_risk.get_yaxis_transform(), ha="right",
              va="center", fontsize=ms.FS_TICK, fontweight="bold")
 
+ms.assert_aligned([ax, ax_risk], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig107_km_confidence_bands.{ext}")
+plt.close(fig)
 print("fig107_km_confidence_bands: saved png + pdf")

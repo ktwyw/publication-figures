@@ -14,6 +14,7 @@ helpers keep the style sheet's fonts and colours but fix the canvas:
     ms.bracket(ax, 0, 1, y, ms.format_p(p), tick, pad)
     ms.assert_aligned([ax_a, ax_b])      # plot-area edges within 1.5 pt
     ms.assert_min_font(fig)              # no text below 5 pt
+    ms.assert_in_canvas(fig)             # no text clipped by page edges
 
 Sizes are physical because the saved page *is* the figure: there is no
 tight crop, so 89 mm in the script is 89 mm in the PDF.
@@ -41,6 +42,7 @@ INK, GREY_DARK, GREY, GREY_LIGHT = "#272727", "#4D4D4D", "#767676", "#CFCECE"
 
 def apply():
     """House style sheet plus the exact-size, dense-panel overrides."""
+    plt.rcdefaults()
     plt.style.use(str(HERE / "publication.mplstyle"))
     plt.rcParams.update({
         # the canvas is set in millimetres, so nothing may resize it
@@ -155,16 +157,75 @@ def assert_aligned(axs, edges=("bottom", "top"), tol_pt=1.5):
     return worst
 
 
+def _active_texts(fig):
+    """Visible, non-empty Text artists excluding off-range pooled ticks."""
+    import matplotlib.text as mtext
+
+    inactive = set()
+    for ax in fig.axes:
+        if not ax.get_visible():
+            for t in ax.findobj(mtext.Text):
+                inactive.add(id(t))
+            continue
+        for axis, lim in ((ax.xaxis, ax.get_xlim()), (ax.yaxis, ax.get_ylim())):
+            lo, hi = min(lim), max(lim)
+            span = max(hi - lo, 1e-30)
+            ticks = list(axis.get_major_ticks()) + list(axis.get_minor_ticks())
+            for tick in ticks:
+                loc = tick.get_loc()
+                if not (lo - 1e-7 * span <= loc <= hi + 1e-7 * span):
+                    inactive.add(id(tick.label1))
+                    inactive.add(id(tick.label2))
+    out = []
+    for t in fig.findobj(mtext.Text):
+        if id(t) in inactive or not t.get_visible() or not t.get_text().strip():
+            continue
+        if t.axes is not None and not t.axes.get_visible():
+            continue
+        out.append(t)
+    return out
+
+
 def assert_min_font(fig, min_pt=5.0):
     """Self-check: no visible text is set below min_pt (nominal size).
 
     Mathtext sub/superscripts render at about 0.7 of the size checked
     here; set such text at FS_MATH so the small glyph still reaches 5 pt.
     """
-    import matplotlib.text as mtext
-    sizes = [t.get_fontsize() for t in fig.findobj(mtext.Text)
-             if t.get_visible() and t.get_text().strip()]
+    fig.canvas.draw()
+    sizes = [t.get_fontsize() for t in _active_texts(fig)]
     smallest = min(sizes)
     assert smallest >= min_pt, (
         f"text at {smallest:g} pt is below {min_pt:g} pt")
     return smallest
+
+
+def assert_in_canvas(fig, tol_pt=0.5):
+    """Self-check: every visible 2-D text bbox fits within the page canvas."""
+    from mpl_toolkits.mplot3d.art3d import Text3D
+
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    w_px = fig.get_figwidth() * fig.dpi
+    h_px = fig.get_figheight() * fig.dpi
+    pt_per_px = 72.0 / fig.dpi
+    worst = 0.0
+    offender = ""
+    for t in _active_texts(fig):
+        if isinstance(t, Text3D):
+            continue
+        bb = t.get_window_extent(renderer)
+        if t.get_clip_on() and t.get_clip_box() is not None:
+            bb = bb.intersection(t.get_clip_box(), bb)
+            if bb is None or bb.width <= 0 or bb.height <= 0:
+                continue
+        if bb.width <= 0 and bb.height <= 0:
+            continue
+        over = max(-bb.x0, -bb.y0, bb.x1 - w_px, bb.y1 - h_px) * pt_per_px
+        if over > worst:
+            worst = over
+            offender = t.get_text().strip()
+    assert worst <= tol_pt, (
+        f"text {offender!r} overflows canvas by {worst:.2f} pt (> {tol_pt:g} pt)"
+    )
+    return worst

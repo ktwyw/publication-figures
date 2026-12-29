@@ -16,6 +16,7 @@ at which the complex pair reaches |Im s| = 6. No data: every curve is
 computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from scipy import optimize
@@ -136,8 +137,9 @@ ax.text(centroid - 0.4, -0.4, f"Centroid\n−{-centroid:.2f}", ha="right",
         va="top", fontsize=ms.FS_SMALL, color=ms.GREY_DARK, linespacing=1.2)
 ax.plot([0, 0], [-w_cross, w_cross], "s", ms=3.2, mfc="white", mec=ms.INK,
         mew=0.8, zorder=8)
-ax.text(0.45, w_cross - 0.1, f"K = {k_cross:.1f}\nω = {w_cross:.2f} rad s⁻¹",
-        ha="left", va="top", fontsize=ms.FS_SMALL, linespacing=1.2)
+ax.text(0.45, w_cross - 0.1,
+        f"K = {k_cross:.1f}\n" rf"$\omega$ = {w_cross:.2f} rad s$^{{-1}}$",
+        ha="left", va="top", fontsize=ms.FS_MATH, linespacing=1.2)
 ax.plot(design_poles.real, design_poles.imag, "o", ms=3.6, color=DESIGN,
         mec="white", mew=0.5, zorder=9)
 upper = design_poles[-1]
@@ -168,10 +170,12 @@ ax.set_ylim(*Y_LIM)
 ax.set_aspect("equal")
 ax.set_xticks(np.arange(-10, 5, 2))
 ax.set_yticks(np.arange(-6, 7, 2))
-ax.set_xlabel("Real part, Re s (s⁻¹)")
-ax.set_ylabel("Imaginary part, Im s (rad s⁻¹)")
+ax.set_xlabel(r"Real part, Re $s$ (s$^{-1}$)", fontsize=ms.FS_MATH)
+ax.set_ylabel(r"Imaginary part, Im $s$ (rad s$^{-1}$)", fontsize=ms.FS_MATH)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig186_root_locus.{ext}")
+plt.close(fig)
 print("fig186_root_locus: saved png + pdf")

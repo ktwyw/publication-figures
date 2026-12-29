@@ -20,6 +20,7 @@ counts r.m.s. read noise; profile = one pixel row, n = 25 pixels;
 least-squares Gaussian plus offset. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Rectangle
 from scipy import optimize
@@ -188,6 +189,8 @@ ms.panel_label(ax_c, "c", dx_pt=-30, dy_pt=3)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_aligned([ax_a, ax_c], edges=("top",))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig149_image_zoom_profile.{ext}")
+plt.close(fig)
 print("fig149_image_zoom_profile: saved png + pdf")

@@ -16,6 +16,7 @@ of 128 samples (128 ms, 7.8 Hz bins), 112 samples (87.5%) overlap; power
 spectral density in dB relative to its maximum. All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal
 
@@ -107,12 +108,12 @@ t_fine = np.linspace(0, T_END, 400)
 ax_b.plot(t_fine, chirp_frequency(t_fine), color="black", lw=1.1)
 ax_b.plot(t_fine, chirp_frequency(t_fine), color="white", lw=0.7,
           ls=(0, (4, 3)))
-ax_b.annotate("Analytic f(t) = f₀ + (f₁ − f₀)(t/T)²",
-              xy=(1.42, chirp_frequency(1.42) + 6), xytext=(0.3, 215),
-              color="white", fontsize=ms.FS_TICK, va="center",
+ax_b.annotate(r"Analytic $f(t) = f_{0} + (f_{1} - f_{0})(t/T)^{2}$",
+              xy=(1.42, chirp_frequency(1.42) + 6), xytext=(0.25, 218),
+              color="white", fontsize=ms.FS_MATH, va="center",
               arrowprops=dict(arrowstyle="-", color="white", lw=0.5,
                               shrinkA=1.5, shrinkB=1.5,
-                              relpos=(0.62, 0.0)))
+                              relpos=(0.56, 0.0)))
 ax_b.text(TONE_T1 + 0.08, TONE_HZ, "Tone burst", color="white",
           fontsize=ms.FS_TICK, va="center")
 ax_b.text(0.985, 0.04, f"Hann window {1e3 * NPERSEG / FS:.0f} ms, "
@@ -135,6 +136,8 @@ ms.panel_label(ax_b, "b", dx_pt=-32)
 ms.assert_aligned([ax_a, ax_b], edges=("left", "right"))
 ms.assert_aligned([ax_b, ax_cbar])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig145_spectrogram_chirp.{ext}")
+plt.close(fig)
 print("fig145_spectrogram_chirp: saved png + pdf")

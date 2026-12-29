@@ -16,6 +16,7 @@ radii, Gaussian errors of 5-9 km s⁻¹; bars are ± 1 s.d.; weighted
 least-squares fit of (ρₛ, rₛ). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import optimize, special
 
@@ -151,9 +152,11 @@ ax.set_ylim(0, 270)
 ax.set_xticks(np.arange(0, R_MAX + 1, 5))
 ax.set_yticks(np.arange(0, 251, 50))
 ax.set_xlabel("Galactocentric radius (kpc)")
-ax.set_ylabel("Circular speed (km s⁻¹)")
+ax.set_ylabel(r"Circular speed (km s$^{-1}$)", fontsize=ms.FS_MATH)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig153_galaxy_rotation_curve.{ext}")
+plt.close(fig)
 print("fig153_galaxy_rotation_curve: saved png + pdf")

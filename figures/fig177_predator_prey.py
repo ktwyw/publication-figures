@@ -17,6 +17,7 @@ by solve_ivp (DOP853, rtol 1e-11); periods from event detection. No
 data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate
 
@@ -164,6 +165,8 @@ ms.panel_label(ax_a, "a", dx_pt=-28, dy_pt=8)
 ms.panel_label(ax_b, "b", dx_pt=-26, dy_pt=8)
 ms.assert_aligned([ax_a, ax_b])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig177_predator_prey.{ext}")
+plt.close(fig)
 print("fig177_predator_prey: saved png + pdf")

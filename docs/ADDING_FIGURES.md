@@ -23,14 +23,17 @@ automatically.
      (a peak on a locus, a tangency, an area identity), plus a printed
      confirmation with the key numbers;
    - `fig.savefig(HERE / f"fig201_my_short_slug.{ext}")` for both
-     `png` and `pdf`.
+     `png` and `pdf`, followed by `plt.close(fig)`.
+   - mathtext (`$...$`) rather than raw Unicode sub/superscripts
+     (`U+2070`--`U+209F`), which are absent from `Arial` and `Helvetica`
+     on Windows and macOS.
 
    For a figure that must come out at an exact printed size, build it on
    `figures/manuscript.py` instead (see `fig107_km_confidence_bands.py`):
    `ms.apply()` loads the style sheet and switches off the tight crop,
    `ms.figure(89, 60)` and `ms.grid(...)` take millimetres, and
-   `ms.assert_aligned` / `ms.assert_min_font` check panel edges and the
-   5 pt type floor.
+   `ms.assert_aligned` / `ms.assert_min_font` / `ms.assert_in_canvas`
+   check panel edges, the 5 pt type floor, and page-edge clearance.
 
 3. **Index it**: add exactly one line to `figures/README.md`, matching
    the existing format:

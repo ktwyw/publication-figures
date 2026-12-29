@@ -73,6 +73,11 @@ ax.text(0.98, 0.97, f"Up: {up.sum()}", transform=ax.transAxes,
 ax.text(0.02, 0.97, f"Down: {down.sum()}", transform=ax.transAxes,
         ha="left", va="top", color="C0")
 
+assert int(up.sum() + down.sum() + ns.sum()) == n_genes
+assert np.all((fc[up] > FC_THR) & (p[up] < P_THR))
+assert np.all((fc[down] < -FC_THR) & (p[down] < P_THR))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig008_volcano.{ext}")
+plt.close(fig)
 print("saved fig008_volcano.png / .pdf")

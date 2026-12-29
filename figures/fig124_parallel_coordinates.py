@@ -147,6 +147,8 @@ bar.set_label("Validation accuracy (%)")
 bar.outline.set_visible(False)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig124_parallel_coordinates.{ext}")
+plt.close(fig)
 print("fig124_parallel_coordinates: saved png + pdf")

@@ -45,6 +45,9 @@ axs[0, 0].set_xticks([2000, 2010, 2020])
 fig.supxlabel("Year", fontsize=8)
 fig.supylabel("Abundance index", fontsize=8)
 
+assert np.all(np.diff([fits[i].slope for i in order]) <= 0.0)
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig038_small_multiples.{ext}")
+plt.close(fig)
 print("saved fig038_small_multiples.png / .pdf")

@@ -46,6 +46,9 @@ ax_bot.plot((-d, d), (1 - d, 1 + d), transform=ax_bot.transAxes, **kw)
 ax_bot.set_xticks(x, labels, fontsize=6.5)
 fig.supylabel("Colony-forming units (\u00d710$^3$)", fontsize=8)
 
+assert 440 < values[0] < 520 and np.all((0 < values[1:]) & (values[1:] < 60))
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig043_broken_axis.{ext}")
+plt.close(fig)
 print("saved fig043_broken_axis.png / .pdf")

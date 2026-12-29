@@ -17,6 +17,7 @@ of the Fourier integral. No data: every curve is computed from the
 equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 
@@ -98,7 +99,7 @@ ax.annotate("Interference fringes\n(W below zero: non-classical)",
             fontsize=ms.FS_TICK, linespacing=1.15,
             arrowprops=dict(arrowstyle="-", color=ms.INK, lw=0.5, shrinkA=1.5,
                             shrinkB=0))
-for sign, name in ((-1, "|−α⟩"), (1, "|α⟩")):
+for sign, name in ((-1, r"$|-\alpha\rangle$"), (1, r"$|\alpha\rangle$")):
     ax.text(sign * X0, -1.75, name, ha="center", va="top")
 ax.set_xlim(-X_MAX, X_MAX)
 ax.set_ylim(-P_MAX, P_MAX)
@@ -137,6 +138,8 @@ cbar.set_label("Wigner function W(x, p)")
 ms.assert_aligned([ax, ax_top], edges=("left", "right"))
 ms.assert_aligned([ax, ax_right, ax_cbar])
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig164_wigner_cat_state.{ext}")
+plt.close(fig)
 print("fig164_wigner_cat_state: saved png + pdf")

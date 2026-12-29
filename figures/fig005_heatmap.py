@@ -54,6 +54,11 @@ cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
 cbar.set_label("Pearson $r$")
 cbar.outline.set_linewidth(0.8)
 
+assert np.allclose(C, C.T) and np.allclose(np.diag(C), 1.0)
+assert np.linalg.eigvalsh(C).min() > -1e-12
+assert C[0, 1] > 0.5 and C[4, 5] < -0.4
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig005_heatmap.{ext}")
+plt.close(fig)
 print("saved fig005_heatmap.png / .pdf")

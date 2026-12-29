@@ -32,6 +32,8 @@ def colebrook(re, rel_rough, iters=60):
 # ------------------------------------------------------------- DATA ----
 re_lam = np.logspace(np.log10(600), np.log10(2300), 60)
 f_lam = 64.0 / re_lam
+# Self-check: laminar identity Re * f == 64
+assert np.allclose(re_lam * f_lam, 64.0, atol=1e-12)
 
 re_turb = np.logspace(np.log10(4000), 8, 400)
 roughness = [0.0, 1e-5, 1e-4, 5e-4, 1e-3, 5e-3, 1e-2, 3e-2]
@@ -57,10 +59,15 @@ def rr_label(rr):
 tform = ax.get_yaxis_transform()
 for rr in roughness:
     f = colebrook(re_turb, rr)
+    # Self-check: Colebrook fixed-point residual < 1e-12 everywhere
+    res_cb = 1.0 / np.sqrt(f) + 2.0 * np.log10(rr / 3.7 + 2.51 / (re_turb * np.sqrt(f)))
+    assert np.max(np.abs(res_cb)) < 1e-12
     ax.plot(re_turb, f, color="black", lw=0.9)
     if rr == 0:
-        ax.text(2.3e6, 0.0104, "smooth pipe", rotation=-8, fontsize=6.5,
-                ha="center", va="bottom")
+        re_lbl = 1.3e6
+        f_lbl = float(colebrook(np.array([re_lbl]), 0.0)[0]) * 0.91
+        ax.text(re_lbl, f_lbl, "smooth pipe", rotation=-10, fontsize=6.5,
+                ha="center", va="top")
     else:
         ax.text(1.01, f[-1], rr_label(rr), transform=tform, va="center",
                 fontsize=6.5)
@@ -79,4 +86,5 @@ ax.set_ylabel(r"Darcy friction factor, $f$")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig062_moody.{ext}")
+plt.close(fig)
 print("saved fig062_moody.png / .pdf")

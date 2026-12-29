@@ -34,13 +34,14 @@ ax.set_ylabel("y (unit)")
 
 for ext in ("png", "pdf"):
     fig.savefig(HERE / ("fig{n:03d}_{slug}." + ext))
+plt.close(fig)
 print("fig{n:03d}_{slug}: saved png + pdf")
 '''
 
 dst = Path(__file__).resolve().parents[1] / "figures" / \
     f"fig{n:03d}_{slug}.py"
 assert not dst.exists(), dst
-dst.write_text(body)
+dst.write_text(body, encoding="utf-8")
 print(f"wrote {dst}")
 print("paste into figures/README.md:")
 print(f"- `fig{n:03d}_{slug}.py` \u2014 {desc}")

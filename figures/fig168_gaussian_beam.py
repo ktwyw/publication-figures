@@ -17,6 +17,7 @@ the sag magnified 500 times (at true scale it is under 2 µm).
 No data: every curve is computed from the equations.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy import integrate, optimize
 
@@ -110,8 +111,8 @@ for sign in (-1, 1):
 dimension = dict(arrowstyle="<->", color=ms.SKY, lw=0.9, shrinkA=0,
                  shrinkB=0, mutation_scale=5)
 ax_a.annotate("", xy=(0, W0 * UM), xytext=(0, 0), arrowprops=dimension)
-ax_a.text(0, 1.55 * W0 * UM, f"w₀ = {W0 * UM:.0f} µm", color="white",
-          ha="center", va="bottom", fontsize=ms.FS_BODY)
+ax_a.text(0, 1.55 * W0 * UM, rf"$w_{{0}}$ = {W0 * UM:.0f} µm", color="white",
+          ha="center", va="bottom", fontsize=ms.FS_MATH)
 y_dim = -3.4 * W0 * UM
 ax_a.annotate("", xy=(Z_R, y_dim), xytext=(0, y_dim),
               arrowprops={**dimension, "color": "white"})
@@ -128,15 +129,16 @@ ax_a.text(-0.96 * Z_MAX, -0.93 * R_MAX * UM,
 ax_a.text(0.96 * Z_MAX, 0.93 * R_MAX * UM,
           f"Thin, wavefronts (sag ×{SAG_GAIN:.0f})", color="white",
           fontsize=ms.FS_TICK, ha="right", va="top")
-ax_a.text(0.96 * Z_MAX, -0.93 * R_MAX * UM, "Dashed, far-field asymptote "
-          f"θ = λ/(πw₀) = {1e3 * THETA:.1f} mrad", color="white",
-          fontsize=ms.FS_TICK, ha="right", va="bottom")
+ax_a.text(0.96 * Z_MAX, -0.93 * R_MAX * UM,
+          "Dashed, far-field asymptote "
+          rf"$\theta = \lambda/(\pi w_{{0}})$ = {1e3 * THETA:.1f} mrad",
+          color="white", fontsize=ms.FS_MATH, ha="right", va="bottom")
 ax_a.set_xlabel("Axial position z (mm)")
 ax_a.set_ylabel("Radial position r (µm)")
 cbar = fig.colorbar(mesh, cax=ax_cbar, ticks=np.linspace(0, 1, 6))
 cbar.outline.set_linewidth(0.5)
 cbar.ax.tick_params(length=2, width=0.5)
-cbar.set_label("Intensity I/I₀")
+cbar.set_label(r"Intensity $I/I_{0}$", fontsize=ms.FS_MATH)
 
 # b, the three functions of z that define the beam, with ±z_R marked
 z_fine = np.linspace(-Z_MAX, Z_MAX, 801)
@@ -157,13 +159,13 @@ for ax, values, colour, at_zr, name, (offset, ha, va) in rows:
     ax.set_xlim(-Z_MAX, Z_MAX)
 ax_w.set_ylim(0.6, 4.4)
 ax_w.set_yticks([1, 2, 3, 4])
-ax_w.set_ylabel("w(z)/w₀")
+ax_w.set_ylabel(r"$w(z)/w_{0}$", fontsize=ms.FS_MATH)
 ax_g.set_ylim(-1.75, 1.75)
 ax_g.set_yticks([-np.pi / 2, 0, np.pi / 2], ["−π/2", "0", "π/2"])
 ax_g.set_ylabel("Gouy phase ψ")
 ax_c.set_ylim(-0.52, 0.52)
 ax_c.set_yticks([-0.4, 0, 0.4])
-ax_c.set_ylabel("1/R (mm⁻¹)")
+ax_c.set_ylabel(r"$1/R$ (mm$^{-1}$)", fontsize=ms.FS_MATH)
 ax_c.set_xlabel("Axial position z (mm)")
 for ax in (ax_w, ax_g):
     ax.tick_params(labelbottom=False)
@@ -179,6 +181,8 @@ ms.assert_aligned([ax_a, ax_c], edges=("bottom",))
 ms.assert_aligned([ax_a, ax_w], edges=("top",))
 ms.assert_aligned([ax_w, ax_g, ax_c], edges=("left", "right"))
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig168_gaussian_beam.{ext}")
+plt.close(fig)
 print("fig168_gaussian_beam: saved png + pdf")

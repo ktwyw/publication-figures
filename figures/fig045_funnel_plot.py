@@ -21,7 +21,7 @@ rng = np.random.default_rng(45)
 # ------------------------------------------------------------- DATA ----
 n = 28
 se = rng.uniform(0.04, 0.45, n)
-effect = 0.25 + rng.normal(0, se) + 0.6 * se        # small-study asymmetry
+effect = 0.25 + rng.normal(0, se) + 1.2 * se        # small-study asymmetry
 
 w = 1 / se**2
 pooled = np.sum(w * effect) / np.sum(w)
@@ -60,6 +60,9 @@ ax.legend(handles=[Patch(color=c, label=l) for _, _, c, l in shades],
           loc="upper left", fontsize=6, title="Significance", title_fontsize=6.5,
           frameon=True, framealpha=0.9, edgecolor="none")
 
+assert p_egger < 0.05 and egger.intercept > 0.0
+
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig045_funnel_plot.{ext}")
+plt.close(fig)
 print("saved fig045_funnel_plot.png / .pdf")

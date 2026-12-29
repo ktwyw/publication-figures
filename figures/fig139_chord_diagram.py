@@ -15,6 +15,7 @@ Data: 6 x 6 matrix of directed flows between placeholder groups (30
 non-zero flows, arbitrary units; diagonal empty). All data are simulated.
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib.patches import PathPatch, Wedge
@@ -108,10 +109,10 @@ print(f"fig139: self-check passed ({len(pairs)} ribbons; sub-arcs tile all "
       f"{FLOW.sum():.0f})")
 
 # ------------------------------------------------------------ FIGURE --
-fig = ms.figure(89, 89)
-ax = ms.axes(fig, 0, 0, 89, 89)         # data units are millimetres
+fig = ms.figure(89, 91)
+ax = ms.axes(fig, 0, 0, 89, 91)         # data units are millimetres
 ax.set_xlim(-44.5, 44.5)
-ax.set_ylim(-48.5, 40.5)                # circle sits high; key goes below
+ax.set_ylim(-50.5, 40.5)                # circle sits high; key goes below
 ax.set_aspect("equal")
 ax.axis("off")
 colours = list(GROUPS.values())
@@ -151,19 +152,21 @@ ax.add_collection(LineCollection(ticks, colors=ms.GREY_DARK, linewidths=0.45,
 
 # key: the emphasised flows, largest first, and how to read the diagram
 names = list(GROUPS)
-ax.text(-42.5, -37.0, "Largest flows", fontsize=ms.FS_TICK, fontweight="bold",
+ax.text(-42.0, -37.0, "Largest flows", fontsize=ms.FS_TICK, fontweight="bold",
         va="center")
 for row, (i, j) in enumerate(top):
     y = -40.2 - 2.9 * row
-    ax.scatter(-41.6, y, marker="s", s=14, color=colours[i], linewidths=0)
-    ax.text(-39.6, y, f"{names[i][-1]} → {names[j][-1]}   {FLOW[i, j]:.0f}",
+    ax.scatter(-41.1, y, marker="s", s=14, color=colours[i], linewidths=0)
+    ax.text(-39.1, y, f"{names[i][-1]} → {names[j][-1]}   {FLOW[i, j]:.0f}",
             fontsize=ms.FS_TICK, va="center")
-ax.text(42.5, -40.2, "Ribbon colour, source group\n"
+ax.text(42.0, -40.2, "Ribbon colour, source group\n"
         "Recessed end, target group\n"
         f"Label, out + in; tick, {TICK:.0f} units", fontsize=ms.FS_SMALL,
         color=ms.GREY_DARK, ha="right", va="top", linespacing=1.35)
 
 ms.assert_min_font(fig)
+ms.assert_in_canvas(fig)
 for ext in ("png", "pdf"):
     fig.savefig(HERE / f"fig139_chord_diagram.{ext}")
+plt.close(fig)
 print("fig139_chord_diagram: saved png + pdf")
