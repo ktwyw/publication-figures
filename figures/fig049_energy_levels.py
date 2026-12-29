@@ -8,7 +8,6 @@ non-radiative ones as dashed arrows, all placed in energy units.
 
 from pathlib import Path
 
-import numpy as np
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent

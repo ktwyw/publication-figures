@@ -151,7 +151,9 @@ ax_b.plot(q_sm, cu_sm, ls="-", lw=1.3, color=C_SM, zorder=4)
 # matches full slit-flow quadrature at Cu = 0.05 across beta values
 from scipy.optimize import brentq as _brentq
 for beta_chk in (1e-4, 0.25):
-    s_fn = lambda gg: (beta_chk + (1.0 - beta_chk) * (1.0 + gg**2) ** ((0.25 - 1.0) / 2.0)) * gg
+    def s_fn(gg, b=beta_chk):
+        return (b + (1.0 - b) * (1.0 + gg**2) ** ((0.25 - 1.0) / 2.0)) * gg
+
     cu_chk = 0.05
     sw_chk = 0.5 * cu_chk
     gw_chk = _brentq(lambda gg: s_fn(gg) - sw_chk, 0.0, 0.1)

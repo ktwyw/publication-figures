@@ -42,7 +42,10 @@ def real_roots(P, T):
 def area_mismatch(P, T):
     r = real_roots(P, T)
     vl, vg = r[0], r[-1]
-    antider = lambda v: (8 * T / 3) * np.log(3 * v - 1) + 3 / v
+
+    def antider(v):
+        return (8 * T / 3) * np.log(3 * v - 1) + 3 / v
+
     return (antider(vg) - antider(vl)) - P * (vg - vl)
 
 

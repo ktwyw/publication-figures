@@ -25,13 +25,13 @@ fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.0, 2.9))
 
 # ------------------------------------------------- (a) roofline ----
 BW, P_PEAK, P_SCALAR = 200.0, 1000.0, 125.0        # GB/s, GFLOP/s
-I = np.logspace(np.log10(1 / 16), np.log10(128), 200)
+ai = np.logspace(np.log10(1 / 16), np.log10(128), 200)
 
 ashby.setup(ax_a, (1 / 16, 128), (4, 2500),
             "arithmetic intensity, $I$ (FLOP/byte)",
             "performance (GFLOP/s)",
             xticks=[0.0625, 0.25, 1, 4, 16, 64])
-ax_a.plot(I, np.minimum(P_PEAK, BW * I), color="black", lw=1.3)
+ax_a.plot(ai, np.minimum(P_PEAK, BW * ai), color="black", lw=1.3)
 ax_a.plot([P_SCALAR / BW, 128], [P_SCALAR, P_SCALAR], ls="--", lw=0.9,
           color="0.45")
 ax_a.text(20, P_SCALAR * 1.25, "no vectorisation", fontsize=6,

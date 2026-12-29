@@ -87,7 +87,7 @@ for radius in RADII:
     iso[radius] = (t_line[inside], l_line[inside])
 
 # ------------------------------------------------------- SELF-CHECK ---
-slopes = [np.polyfit(np.log10(t), np.log10(l), 1)[0] for t, l in iso.values()]
+slopes = [np.polyfit(np.log10(t), np.log10(lum_r), 1)[0] for t, lum_r in iso.values()]
 assert np.allclose(slopes, 4.0, atol=1e-9), slopes
 assert abs(luminosity(1.0, T_SUN) - 1.0) < 1e-12        # Sun on R = 1 R☉
 # every star, in SI units: the nominal solar constants are consistent

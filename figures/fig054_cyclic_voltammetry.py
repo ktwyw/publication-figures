@@ -56,7 +56,6 @@ def simulate_cv(v_mvs, n_half=900, n_cycles=2):
     i_far = np.concatenate([[0.0], pref_ua * conv])
 
     # Double-layer charging current with finite RC relaxation at vertices
-    t_all = np.arange(e_all.size) * dt
     de_dt = np.where((np.arange(e_all.size) // n_half) % 2 == 0, v, -v)
     i_cap = np.zeros_like(e_all)
     alpha = np.exp(-dt / TAU_RC)

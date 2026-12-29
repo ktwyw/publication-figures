@@ -25,7 +25,7 @@ x = np.linspace(-3, 3, 3000)                       # x = (a/lambda) sin(theta)
 beta = np.pi * x
 envelope = np.sinc(x) ** 2                         # sinc^2(beta), numpy sinc
 fringes = np.cos(D_OVER_A * beta) ** 2
-I = fringes * envelope
+intensity = fringes * envelope
 
 # Self-checks: missing interference order m = +/-4 (x = +/-1 when d = 4a) has
 # intensity < 1e-15, and principal maxima m = 0..3 touch the sinc^2 envelope
@@ -41,14 +41,14 @@ fig, (ax_s, ax) = plt.subplots(2, 1, figsize=(4.2, 3.1),
                                height_ratios=[0.16, 1.0], sharex=True)
 
 # ---------------------------------------------------- screen strip ----
-ax_s.imshow(I[np.newaxis, :], aspect="auto", cmap="Greys_r",
+ax_s.imshow(intensity[np.newaxis, :], aspect="auto", cmap="Greys_r",
             extent=[x[0], x[-1], 0, 1], vmin=0, vmax=1)
 ax_s.set_yticks([])
 ax_s.tick_params(bottom=False)
 ax_s.text(-2.97, 0.5, "screen", fontsize=6, color="white", va="center")
 
 # --------------------------------------------------------- curves ----
-ax.plot(x, I, color="C0", lw=1.0)
+ax.plot(x, intensity, color="C0", lw=1.0)
 ax.plot(x, envelope, ls="--", lw=0.9, color="C1")
 ax.text(0.62, 0.80, "single-slit envelope\n" r"sinc$^2(\pi a\sin\theta/\lambda)$",
         fontsize=6.5, color="C1")

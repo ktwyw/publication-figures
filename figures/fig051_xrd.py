@@ -26,10 +26,10 @@ reflections = [
     ((1, 1, 6), 6),   ((2, 2, 0), 6),  ((2, 1, 5), 10),
 ]
 peaks = []
-for (h, k, l), inten in reflections:
-    d_hkl = 1.0 / np.sqrt((h**2 + k**2) / A_LAT**2 + l**2 / C_LAT**2)
+for (h, k, idx_l), inten in reflections:
+    d_hkl = 1.0 / np.sqrt((h**2 + k**2) / A_LAT**2 + idx_l**2 / C_LAT**2)
     pos = float(2.0 * np.degrees(np.arcsin(LAMBDA_CU / (2.0 * d_hkl))))
-    peaks.append((pos, inten, f"{h}{k}{l}", d_hkl))
+    peaks.append((pos, inten, f"{h}{k}{idx_l}", d_hkl))
 
 # Self-check: Bragg's law 2*d*sin(theta) == lambda for every (hkl) reflection
 for pos, _, _, d_hkl in peaks:

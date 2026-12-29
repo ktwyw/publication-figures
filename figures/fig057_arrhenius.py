@@ -47,8 +47,12 @@ ax.text(0.04, 0.06,
 ax.legend(loc="upper right", fontsize=6)
 
 # secondary axis: temperature in Celsius (exact transform pair)
-invT_to_C = lambda invT: 1000.0 / invT - 273.15
-C_to_invT = lambda tc: 1000.0 / (tc + 273.15)
+def invT_to_C(invT):
+    return 1000.0 / invT - 273.15
+
+
+def C_to_invT(tc):
+    return 1000.0 / (tc + 273.15)
 
 # Self-checks: Arrhenius fit recovers EA_TRUE within 2*SE; exact axis round-trip
 assert abs(ea - EA_TRUE) <= 2.0 * ea_err

@@ -48,7 +48,9 @@ def ramp(x, a):
 
 def shear_moment(x, x_ref=None):
     """V and M at x; steps switch on where x_ref (default x) has passed."""
-    on = (lambda a: np.asarray(x if x_ref is None else x_ref) >= a)
+    def on(a):
+        return np.asarray(x if x_ref is None else x_ref) >= a
+
     v = (r_a * on(X_PIN) + r_b * on(X_ROLLER) - P * on(X_P)
          - W * (ramp(x, X_W1) - ramp(x, X_W2)))
     m = (r_a * ramp(x, X_PIN) + r_b * ramp(x, X_ROLLER) - P * ramp(x, X_P)

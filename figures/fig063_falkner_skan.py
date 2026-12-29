@@ -27,7 +27,8 @@ ETA_MAX = 14.0
 
 
 def shoot(beta, s, dense=False):
-    rhs = lambda eta, y: [y[1], y[2], -y[0] * y[2] - beta * (1 - y[1] ** 2)]
+    def rhs(_eta, y):
+        return [y[1], y[2], -y[0] * y[2] - beta * (1 - y[1] ** 2)]
 
     def overshoot(eta, y):          # stop early once the profile diverges;
         return y[1] - 1.8           # keeps the shooting residual's sign
@@ -41,7 +42,9 @@ def shoot(beta, s, dense=False):
 
 
 def wall_shear(beta):
-    g = lambda s: shoot(beta, s).y[1, -1] - 1.0
+    def g(s):
+        return shoot(beta, s).y[1, -1] - 1.0
+
     return brentq(g, 1e-6, 2.6, xtol=1e-11)
 
 

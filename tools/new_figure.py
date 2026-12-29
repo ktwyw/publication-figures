@@ -2,7 +2,9 @@
 import sys
 from pathlib import Path
 
-n = int(sys.argv[1]); slug = sys.argv[2]; desc = sys.argv[3]
+n = int(sys.argv[1])
+slug = sys.argv[2]
+desc = sys.argv[3]
 
 body = f'''"""Fig. {n} - {desc}."""
 

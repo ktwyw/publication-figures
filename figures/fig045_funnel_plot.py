@@ -56,7 +56,7 @@ ax.set_xlabel("Log odds ratio")
 ax.set_ylabel("Standard error")
 ax.text(0.03, 0.03, f"Pooled = {pooled:.2f}\nEgger $P$ = {p_egger:.3f}",
         transform=ax.transAxes, va="bottom", fontsize=6.5)
-ax.legend(handles=[Patch(color=c, label=l) for _, _, c, l in shades],
+ax.legend(handles=[Patch(color=c, label=lab) for _, _, c, lab in shades],
           loc="upper left", fontsize=6, title="Significance", title_fontsize=6.5,
           frameon=True, framealpha=0.9, edgecolor="none")
 

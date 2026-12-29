@@ -54,8 +54,8 @@ ax.axhline(1.4, color="0.8", lw=0.7)
 tform = ax.get_yaxis_transform()
 ax.text(1.05, k + 2.1, "OR (95% CI)", transform=tform, fontsize=6.5)
 ax.text(1.78, k + 2.1, "Weight", transform=tform, fontsize=6.5, ha="right")
-for y, o, l, h, wi in zip(ys, or_, lo, hi, w):
-    ax.text(1.05, y, f"{o:.2f} ({l:.2f}\u2013{h:.2f})", transform=tform,
+for y, o, lo_i, hi_i, wi in zip(ys, or_, lo, hi, w):
+    ax.text(1.05, y, f"{o:.2f} ({lo_i:.2f}\u2013{hi_i:.2f})", transform=tform,
             fontsize=6.5, va="center")
     ax.text(1.78, y, f"{100 * wi / w.sum():.1f}%", transform=tform,
             fontsize=6.5, va="center", ha="right")

@@ -27,7 +27,9 @@ HERE = js.HERE
 
 def zeta_roots(bi, n_terms=60):
     """Roots of z*sin(z) - Bi*cos(z) = 0, one per branch [k*pi, k*pi + pi/2]."""
-    f = lambda z: z * np.sin(z) - bi * np.cos(z)
+    def f(z):
+        return z * np.sin(z) - bi * np.cos(z)
+
     return np.array([brentq(f, k * np.pi, k * np.pi + 0.5 * np.pi, xtol=1e-14)
                      for k in range(n_terms)])
 

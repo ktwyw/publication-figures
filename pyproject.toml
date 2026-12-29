@@ -64,4 +64,4 @@ line-length = 100
 extend-exclude = ["_site"]
 
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82"]
+select = ["F", "E7", "E9", "W"]

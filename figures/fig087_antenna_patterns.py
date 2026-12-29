@@ -75,7 +75,8 @@ ax_b.plot(th, to_r(af_db(-KD * np.cos(np.radians(60)))), color="C1",
 ax_b.set_title("array factor, $N$ = 8, $d = \\lambda/2$", fontsize=8,
                pad=14)
 # Exact first sidelobe maximum on psi in (2*pi/N, 3*pi/N): d/dpsi [sin(N*psi/2)/(N*sin(psi/2))] == 0
-af_mag = lambda psi: abs(np.sin(N * psi / 2.0) / (N * np.sin(psi / 2.0)))
+def af_mag(psi):
+    return abs(np.sin(N * psi / 2.0) / (N * np.sin(psi / 2.0)))
 psi_sl = brentq(
     lambda psi: N * np.cos(N * psi / 2.0) * np.sin(psi / 2.0)
     - np.sin(N * psi / 2.0) * np.cos(psi / 2.0),

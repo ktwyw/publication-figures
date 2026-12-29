@@ -41,9 +41,9 @@ for b in range(10):
     k, nb = y[m].sum(), m.sum()
     mean_pred.append(p_pred[m].mean())
     obs.append(k / nb)
-    l, h = wilson(k, nb)
-    lo.append(l)
-    hi.append(h)
+    lo_b, hi_b = wilson(k, nb)
+    lo.append(lo_b)
+    hi.append(hi_b)
     counts.append(nb)
 mean_pred, obs, lo, hi, counts = map(np.array, (mean_pred, obs, lo, hi, counts))
 
