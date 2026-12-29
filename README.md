@@ -191,9 +191,27 @@ clippings across font metrics. The typeset PDF guide is rebuilt and
 uploaded as an artifact, and the interactive web gallery is deployed to
 GitHub Pages.
 
-## Licences & citation
+---
 
-Code: [MIT](LICENSE). Rendered figures & guide:
-[CC BY 4.0](LICENSE-FIGURES.md). To cite, see
-[`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button
-uses it).
+## Author
+
+**Yanwei Wang**, School of Engineering, Nazarbayev University, Astana, Kazakhstan · [wangyanwei@gmail.com](mailto:wangyanwei@gmail.com) · [NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) · [GitHub @ktwyw](https://github.com/ktwyw) · ORCID [0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
+
+## Citing
+
+If you use this figure library or companion craft guide in your teaching or research, please cite it via [`CITATION.cff`](CITATION.cff) (or click **Cite this repository** in the GitHub sidebar), or:
+
+```bibtex
+@software{Wang2026pubfigures,
+  author  = {Wang, Yanwei},
+  title   = {Two Hundred Publication-Quality Figures},
+  version = {3.1.0},
+  year    = {2026},
+  url     = {https://github.com/ktwyw/publication-figures}
+}
+```
+
+## License
+
+- **Code** (`figures/*.py`, `tools/`, `tests/`, and `figures/publication.mplstyle`): [MIT](LICENSE).
+- **Rendered figures, gallery, and companion guide** (`figures/figure_guide.pdf` and `gallery/`): [CC BY 4.0](LICENSE-FIGURES.md).

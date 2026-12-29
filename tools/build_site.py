@@ -970,8 +970,11 @@ def build() -> None:
             research, machine learning, physics, and engineering.
           </p>
           <div class="author-line">
-            Yanwei Wang &middot; School of Engineering, Nazarbayev University, Astana, Kazakhstan &middot;
-            <a href="https://orcid.org/0000-0002-8488-9833" target="_blank" rel="noopener">ORCID 0000-0002-8488-9833</a>
+            <strong>Yanwei Wang</strong>, School of Engineering, Nazarbayev University, Astana, Kazakhstan &middot;
+            <a href="mailto:wangyanwei@gmail.com">wangyanwei@gmail.com</a> &middot;
+            <a href="https://research.nu.edu.kz/en/persons/yanwei-wang/" target="_blank" rel="noopener">NU Researcher Profile</a> &middot;
+            <a href="https://github.com/ktwyw" target="_blank" rel="noopener">GitHub @ktwyw</a> &middot;
+            ORCID <a href="https://orcid.org/0000-0002-8488-9833" target="_blank" rel="noopener">0000-0002-8488-9833</a>
           </div>
         </div>
         <div class="hero-actions">
